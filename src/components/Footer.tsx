@@ -1,0 +1,126 @@
+import type { Language } from '../types';
+import { ASSET_LOGO_WHITE } from '../data/sgecData';
+import { UI, t } from '../i18n';
+import { ResilientImage } from './ResilientImage';
+
+interface FooterProps {
+  lang: Language;
+  onChangeLang: (lang: Language) => void;
+  onNavigate: (page: 'home' | 'gallery', sectionId?: string) => void;
+}
+
+export function Footer({ lang, onChangeLang, onNavigate }: FooterProps) {
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    page: 'home' | 'gallery',
+    sectionId?: string
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onNavigate(page, sectionId);
+  };
+
+  return (
+    <footer className="bg-[#090B0F] border-t border-white/10 py-12 text-slate-300">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-white/10">
+          <div className="flex items-center gap-4">
+            <div className="w-16 sm:w-[72px] shrink-0">
+              <ResilientImage
+                src={ASSET_LOGO_WHITE}
+                alt="SGEC, Lda logo"
+                className="w-full h-auto object-contain"
+              />
+            </div>
+            <div>
+              <p className="font-display text-base font-bold text-white">SGEC, Lda</p>
+              <p className="text-sm text-slate-300">{t(UI.footer.legal, lang)}</p>
+              <p className="mt-0.5 text-[13px] tabular-nums text-slate-400">
+                {t(UI.footer.meta, lang)}
+              </p>
+            </div>
+          </div>
+
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm font-medium text-slate-300"
+          >
+            <a
+              href="/#projects"
+              onClick={(e) => handleLinkClick(e, 'home', 'projects')}
+              className="hover:text-white transition-colors whitespace-nowrap"
+            >
+              {t(UI.nav.projects, lang)}
+            </a>
+            <a
+              href="/#capabilities"
+              onClick={(e) => handleLinkClick(e, 'home', 'capabilities')}
+              className="hover:text-white transition-colors whitespace-nowrap"
+            >
+              {t(UI.nav.capabilities, lang)}
+            </a>
+            <a
+              href="/#community"
+              onClick={(e) => handleLinkClick(e, 'home', 'community')}
+              className="hover:text-white transition-colors whitespace-nowrap"
+            >
+              {t(UI.nav.community, lang)}
+            </a>
+            <a
+              href="/#environmental"
+              onClick={(e) => handleLinkClick(e, 'home', 'environmental')}
+              className="hover:text-white transition-colors whitespace-nowrap"
+            >
+              {t(UI.nav.environmental, lang)}
+            </a>
+            <a
+              href="/gallery"
+              onClick={(e) => handleLinkClick(e, 'gallery')}
+              className="hover:text-white transition-colors whitespace-nowrap"
+            >
+              {t(UI.nav.gallery, lang)}
+            </a>
+            <a
+              href="/#contact"
+              onClick={(e) => handleLinkClick(e, 'home', 'contact')}
+              className="hover:text-white transition-colors whitespace-nowrap"
+            >
+              {t(UI.nav.cta, lang)}
+            </a>
+          </nav>
+        </div>
+
+        <div className="pt-6 flex flex-wrap items-center justify-between gap-4 text-[13px] text-slate-400">
+          <p>{t(UI.footer.rights, lang)}</p>
+          <div className="flex items-center gap-2">
+            <span>{t(UI.footer.language, lang)}:</span>
+            <div className="inline-flex items-center bg-white/10 p-0.5 rounded-full">
+              <button
+                type="button"
+                onClick={() => onChangeLang('en')}
+                className={`px-3 py-1 rounded-full transition-[background-color,color] duration-150 ${
+                  lang === 'en'
+                    ? 'bg-white font-semibold text-[#111318] shadow-[0_1px_3px_rgba(0,0,0,0.2)]'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeLang('pt')}
+                className={`px-3 py-1 rounded-full transition-[background-color,color] duration-150 ${
+                  lang === 'pt'
+                    ? 'bg-white font-semibold text-[#111318] shadow-[0_1px_3px_rgba(0,0,0,0.2)]'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                Português
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
