@@ -3,6 +3,7 @@ import { Globe, Menu, X } from 'lucide-react';
 import type { Language } from '../types';
 import { ASSET_LOGO, ASSET_LOGO_WHITE } from '../data/sgecData';
 import { UI, t } from '../i18n';
+import { withBase } from '../utils/paths';
 import { ResilientImage } from './ResilientImage';
 
 interface HeaderProps {
@@ -33,35 +34,35 @@ export function Header({ lang, onChangeLang, currentPage, onNavigate }: HeaderPr
   }[] = [
     {
       id: 'projects',
-      href: '/#projects',
+      href: withBase('/#projects'),
       label: t(UI.nav.projects, lang),
       page: 'home',
       sectionId: 'projects',
     },
     {
       id: 'capabilities',
-      href: '/#capabilities',
+      href: withBase('/#capabilities'),
       label: t(UI.nav.capabilities, lang),
       page: 'home',
       sectionId: 'capabilities',
     },
     {
       id: 'community',
-      href: '/#community',
+      href: withBase('/#community'),
       label: t(UI.nav.community, lang),
       page: 'home',
       sectionId: 'community',
     },
     {
       id: 'environmental',
-      href: '/#environmental',
+      href: withBase('/#environmental'),
       label: t(UI.nav.environmental, lang),
       page: 'home',
       sectionId: 'environmental',
     },
     {
       id: 'gallery',
-      href: '/gallery',
+      href: withBase('/gallery'),
       label: t(UI.nav.gallery, lang),
       page: 'gallery',
     },
@@ -203,7 +204,7 @@ export function Header({ lang, onChangeLang, currentPage, onNavigate }: HeaderPr
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
         {/* Zone 1: Resized SGEC logo switching between white-on-dark and default color on light */}
         <a
-          href="/"
+          href={withBase('/')}
           onClick={(e) => handleNavClick(e, 'home', 'top')}
           aria-label="SGEC, Lda"
           className="inline-flex items-center gap-2.5 hover:opacity-90 transition-opacity duration-150 whitespace-nowrap shrink-0"
@@ -368,7 +369,7 @@ export function Header({ lang, onChangeLang, currentPage, onNavigate }: HeaderPr
           </div>
 
           <a
-            href="/#contact"
+            href={withBase('/#contact')}
             onClick={(e) => handleNavClick(e, 'home', 'contact')}
             className="hidden md:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-[#0071E3] hover:bg-[#0A84FF] active:scale-[0.97] rounded-full transition-[background-color,transform] duration-150 ease-fluid whitespace-nowrap shrink-0"
           >
@@ -428,7 +429,7 @@ export function Header({ lang, onChangeLang, currentPage, onNavigate }: HeaderPr
           })}
           <div className="pt-2">
             <a
-              href="/#contact"
+              href={withBase('/#contact')}
               onClick={(e) => handleNavClick(e, 'home', 'contact')}
               className="flex items-center justify-center w-full px-5 py-3 text-base font-medium text-white bg-[#0071E3] hover:bg-[#0A84FF] rounded-full transition-colors"
             >

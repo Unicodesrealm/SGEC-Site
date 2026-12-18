@@ -1,6 +1,7 @@
 import type { Language } from '../types';
 import { ASSET_LOGO_WHITE } from '../data/sgecData';
 import { UI, t } from '../i18n';
+import { withBase } from '../utils/paths';
 import { ResilientImage } from './ResilientImage';
 
 interface FooterProps {
@@ -46,42 +47,42 @@ export function Footer({ lang, onChangeLang, onNavigate }: FooterProps) {
             className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm font-medium text-slate-300"
           >
             <a
-              href="/#projects"
+              href={withBase('/#projects')}
               onClick={(e) => handleLinkClick(e, 'home', 'projects')}
               className="hover:text-white transition-colors whitespace-nowrap"
             >
               {t(UI.nav.projects, lang)}
             </a>
             <a
-              href="/#capabilities"
+              href={withBase('/#capabilities')}
               onClick={(e) => handleLinkClick(e, 'home', 'capabilities')}
               className="hover:text-white transition-colors whitespace-nowrap"
             >
               {t(UI.nav.capabilities, lang)}
             </a>
             <a
-              href="/#community"
+              href={withBase('/#community')}
               onClick={(e) => handleLinkClick(e, 'home', 'community')}
               className="hover:text-white transition-colors whitespace-nowrap"
             >
               {t(UI.nav.community, lang)}
             </a>
             <a
-              href="/#environmental"
+              href={withBase('/#environmental')}
               onClick={(e) => handleLinkClick(e, 'home', 'environmental')}
               className="hover:text-white transition-colors whitespace-nowrap"
             >
               {t(UI.nav.environmental, lang)}
             </a>
             <a
-              href="/gallery"
+              href={withBase('/gallery')}
               onClick={(e) => handleLinkClick(e, 'gallery')}
               className="hover:text-white transition-colors whitespace-nowrap"
             >
               {t(UI.nav.gallery, lang)}
             </a>
             <a
-              href="/#contact"
+              href={withBase('/#contact')}
               onClick={(e) => handleLinkClick(e, 'home', 'contact')}
               className="hover:text-white transition-colors whitespace-nowrap"
             >

@@ -12,6 +12,7 @@ import type {
 } from './types';
 import { INDUSTRY_MAP, INITIAL_PROJECTS, TECH_MAP, buildGalleryItems } from './data/sgecData';
 import { t } from './i18n';
+import { BASE_PATH, withBase } from './utils/paths';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { PortfolioExplorer } from './components/PortfolioExplorer';
@@ -32,7 +33,10 @@ type PageRoute = 'home' | 'gallery';
 
 function getPageFromLocation(): PageRoute {
   if (typeof window === 'undefined') return 'home';
-  const path = window.location.pathname.replace(/\/+$/, '');
+  let path = window.location.pathname.replace(/\/+$/, '');
+  if (BASE_PATH && path.startsWith(BASE_PATH)) {
+    path = path.slice(BASE_PATH.length);
+  }
   if (path === '/gallery' || window.location.hash === '#/gallery') {
     return 'gallery';
   }
@@ -126,10 +130,10 @@ export function App() {
         'meta[property="og:title"]': pageTitle,
         'meta[property="og:description"]': pageDesc,
         'meta[property="og:url"]': canonicalUrl,
-        'meta[property="og:image"]': `${window.location.origin}/assets/rendered/profile-cover.jpg`,
+        'meta[property="og:image"]': `${window.location.origin}${withBase('/assets/rendered/profile-cover.jpg')}`,
         'meta[name="twitter:title"]': pageTitle,
         'meta[name="twitter:description"]': pageDesc,
-        'meta[name="twitter:image"]': `${window.location.origin}/assets/rendered/profile-cover.jpg`,
+        'meta[name="twitter:image"]': `${window.location.origin}${withBase('/assets/rendered/profile-cover.jpg')}`,
       };
 
       Object.entries(metaUpdates).forEach(([selector, content]) => {
@@ -283,12 +287,13 @@ export function App() {
 
   const handleNavigate = useCallback(
     (page: PageRoute, sectionId?: string) => {
-      const targetUrl =
+      const targetUrl = withBase(
         page === 'gallery'
           ? '/gallery'
           : sectionId && sectionId !== 'top'
             ? `/#${sectionId}`
-            : '/';
+            : '/'
+      );
 
       if (window.location.pathname + window.location.hash !== targetUrl) {
         window.history.pushState(null, '', targetUrl);

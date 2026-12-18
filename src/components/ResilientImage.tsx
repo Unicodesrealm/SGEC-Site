@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Building2 } from 'lucide-react';
+import { withBase } from '../utils/paths';
 
 interface ResilientImageProps {
   src: string;
@@ -46,10 +47,11 @@ export function ResilientImage({
   }
 
   const posClass = objectPosition ? (POSITION_CLASSES[objectPosition] ?? 'object-center') : '';
+  const resolvedSrc = withBase(src);
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       loading={loading}
       referrerPolicy="no-referrer"
