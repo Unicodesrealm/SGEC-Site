@@ -44,16 +44,16 @@ export function Hero({ lang, onChangeLang, totalDocumentedMt, onInspectProject }
   };
 
   return (
-    <section id="top" className="relative bg-[#0B0D12] text-white overflow-hidden">
+    <section id="top" data-nav-surface="light" className="relative bg-white text-[#111318] overflow-hidden">
       {/* Subtle architectural backdrop */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <ResilientImage
           src={ASSET_BACKDROP_TOWERS}
           alt=""
           loading="eager"
-          className="w-full h-full object-cover opacity-20"
+          className="w-full h-full object-cover opacity-[0.06]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0B0D12]/85 via-[#0B0D12]/80 to-[#0B0D12]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-white/90 to-white" />
       </div>
 
       <div className="relative z-10 max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 lg:pt-16 lg:pb-20">
@@ -62,13 +62,13 @@ export function Hero({ lang, onChangeLang, totalDocumentedMt, onInspectProject }
           <div className="lg:col-span-6 flex flex-col justify-between py-2">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <p className="text-sm font-semibold text-[#38BDF8]">
+                <p className="text-sm font-semibold text-[#0071E3]">
                   {t(UI.hero.kicker, lang)}
                 </p>
                 <div
                   role="group"
                   aria-label={t(UI.footer.language, lang)}
-                  className="inline-flex items-center bg-white/10 p-0.5 rounded-full text-[13px] font-medium"
+                  className="inline-flex items-center bg-slate-100 border border-slate-200 p-0.5 rounded-full text-[13px] font-medium"
                 >
                   <button
                     type="button"
@@ -76,8 +76,8 @@ export function Hero({ lang, onChangeLang, totalDocumentedMt, onInspectProject }
                     aria-pressed={lang === 'en'}
                     className={`px-3 py-1 rounded-full active:scale-95 transition-[background-color,color,box-shadow,transform] duration-150 ease-fluid whitespace-nowrap shrink-0 ${
                       lang === 'en'
-                        ? 'bg-white text-[#111318] shadow-[0_1px_4px_rgba(0,0,0,0.2)] font-semibold'
-                        : 'text-slate-200 hover:text-white'
+                        ? 'bg-[#111318] text-white shadow-[0_1px_4px_rgba(0,0,0,0.16)] font-semibold'
+                        : 'text-[#374151] hover:text-[#111318]'
                     }`}
                   >
                     EN
@@ -88,8 +88,8 @@ export function Hero({ lang, onChangeLang, totalDocumentedMt, onInspectProject }
                     aria-pressed={lang === 'pt'}
                     className={`px-3 py-1 rounded-full active:scale-95 transition-[background-color,color,box-shadow,transform] duration-150 ease-fluid whitespace-nowrap shrink-0 ${
                       lang === 'pt'
-                        ? 'bg-white text-[#111318] shadow-[0_1px_4px_rgba(0,0,0,0.2)] font-semibold'
-                        : 'text-slate-200 hover:text-white'
+                        ? 'bg-[#111318] text-white shadow-[0_1px_4px_rgba(0,0,0,0.16)] font-semibold'
+                        : 'text-[#374151] hover:text-[#111318]'
                     }`}
                   >
                     PT
@@ -97,11 +97,11 @@ export function Hero({ lang, onChangeLang, totalDocumentedMt, onInspectProject }
                 </div>
               </div>
 
-              <h1 className="font-display text-[clamp(2.25rem,4vw,3.35rem)] font-bold leading-[1.12] tracking-[-0.015em] text-white max-w-[18ch]">
+              <h1 className="font-display text-[clamp(2.25rem,4vw,3.35rem)] font-bold leading-[1.12] tracking-[-0.015em] text-[#111318] max-w-[18ch]">
                 {t(UI.hero.headline, lang)}
               </h1>
 
-              <p className="mt-6 text-lg leading-[1.68] text-slate-300 max-w-[50ch]">
+              <p className="mt-6 text-lg leading-[1.68] text-[#475569] max-w-[50ch]">
                 {t(UI.hero.lead, lang)}
               </p>
             </div>
@@ -125,7 +125,7 @@ export function Hero({ lang, onChangeLang, totalDocumentedMt, onInspectProject }
             onFocus={() => setPaused(true)}
             onBlur={() => setPaused(false)}
             aria-label={t(activeSlide.title, lang)}
-            className="lg:col-span-6 relative min-h-[400px] sm:min-h-[480px] lg:min-h-[520px] lg:h-full rounded-[28px] overflow-hidden bg-black border border-white/15 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+            className="lg:col-span-6 relative min-h-[400px] sm:min-h-[480px] lg:min-h-[520px] lg:h-full rounded-[28px] overflow-hidden bg-slate-900 border border-slate-200 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)] focus-visible:outline-2 focus-visible:outline-[#0071E3]"
           >
             <ResilientImage
               key={activeSlide.src}
@@ -213,51 +213,51 @@ export function Hero({ lang, onChangeLang, totalDocumentedMt, onInspectProject }
         </div>
       </div>
 
-      {/* Full-width 4-column dark specification strip */}
-      <div className="relative z-10 bg-[#141821] border-t border-b border-white/10">
+      {/* Full-width 4-column specification strip */}
+      <div className="relative z-10 bg-white border-t border-b border-slate-200">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          <dl className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+          <dl className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
             <a
               href="#capabilities"
-              className="group py-7 pr-6 hover:bg-white/[0.04] transition-colors duration-150 block"
+              className="group py-7 pr-6 hover:bg-[#F8FAFC] transition-colors duration-150 block"
             >
-              <dt className="text-sm text-slate-300 group-hover:text-[#38BDF8] transition-colors">
+              <dt className="text-sm text-[#475569] group-hover:text-[#0071E3] transition-colors">
                 {t(UI.hero.kpiYearsSub, lang)}
               </dt>
-              <dd className="mt-1.5 tabular-nums text-2xl sm:text-[30px] font-bold tracking-tight text-white">
+              <dd className="mt-1.5 tabular-nums text-2xl sm:text-[30px] font-bold tracking-tight text-[#111318]">
                 {t(UI.hero.kpiYears, lang)}
               </dd>
             </a>
             <a
-              href="#projects"
-              className="group py-7 pl-6 lg:px-6 border-l border-white/10 lg:border-l-0 hover:bg-white/[0.04] transition-colors duration-150 block"
+              href="#financial-scenarios"
+              className="group py-7 pl-6 lg:px-6 border-l border-slate-200 lg:border-l-0 hover:bg-[#F8FAFC] transition-colors duration-150 block"
             >
-              <dt className="text-sm text-slate-300 group-hover:text-[#38BDF8] transition-colors">
+              <dt className="text-sm text-[#475569] group-hover:text-[#0071E3] transition-colors">
                 {t(UI.hero.kpiValueSub, lang)}
               </dt>
-              <dd className="mt-1.5 tabular-nums text-2xl sm:text-[30px] font-bold tracking-tight text-white">
+              <dd className="mt-1.5 tabular-nums text-lg sm:text-xl xl:text-[24px] font-bold tracking-tight text-[#111318] whitespace-nowrap">
                 {formatMznCompact(totalDocumentedMt, lang)}
               </dd>
             </a>
             <a
               href="#capabilities"
-              className="group py-7 pr-6 lg:px-6 hover:bg-white/[0.04] transition-colors duration-150 block"
+              className="group py-7 pr-6 lg:px-6 hover:bg-[#F8FAFC] transition-colors duration-150 block"
             >
-              <dt className="text-sm text-slate-300 group-hover:text-[#38BDF8] transition-colors">
+              <dt className="text-sm text-[#475569] group-hover:text-[#0071E3] transition-colors">
                 {t(UI.hero.kpiTeamSub, lang)}
               </dt>
-              <dd className="mt-1.5 tabular-nums text-2xl sm:text-[30px] font-bold tracking-tight text-white">
+              <dd className="mt-1.5 tabular-nums text-2xl sm:text-[30px] font-bold tracking-tight text-[#111318]">
                 {t(UI.hero.kpiTeam, lang)}
               </dd>
             </a>
             <a
               href="#capabilities"
-              className="group py-7 pl-6 border-l border-white/10 lg:border-l-0 hover:bg-white/[0.04] transition-colors duration-150 block"
+              className="group py-7 pl-6 border-l border-slate-200 lg:border-l-0 hover:bg-[#F8FAFC] transition-colors duration-150 block"
             >
-              <dt className="text-sm text-slate-300 group-hover:text-[#38BDF8] transition-colors">
+              <dt className="text-sm text-[#475569] group-hover:text-[#0071E3] transition-colors">
                 {t(UI.hero.kpiLicenseSub, lang)}
               </dt>
-              <dd className="mt-1.5 tabular-nums text-2xl sm:text-[30px] font-bold tracking-tight text-white">
+              <dd className="mt-1.5 tabular-nums text-2xl sm:text-[30px] font-bold tracking-tight text-[#111318]">
                 {t(UI.hero.kpiLicense, lang)}
               </dd>
             </a>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   GalleryItem,
   IndustryId,
@@ -6,7 +6,6 @@ import type {
   Language,
   PortfolioSort,
   PortfolioViewMode,
-  Project,
   ProjectStatus,
   TechStackId,
 } from './types';
@@ -15,17 +14,26 @@ import { t } from './i18n';
 import { BASE_PATH, withBase } from './utils/paths';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { TrustAndPartnersStrip } from './components/TrustAndPartnersStrip';
+import { MozambiqueProjectMap } from './components/MozambiqueProjectMap';
 import { PortfolioExplorer } from './components/PortfolioExplorer';
-import { ProjectModal } from './components/ProjectModal';
-import { AddProjectModal } from './components/AddProjectModal';
-import { FieldGallery, LightboxModal, type LightboxState } from './components/FieldGallery';
 import { CapabilitiesSection } from './components/CapabilitiesAndCompany';
 import { CommunityDevelopmentSection } from './components/CommunityDevelopmentSection';
 import { EnvironmentalResearchSection } from './components/EnvironmentalResearchSection';
 import { ContactSection } from './components/DocumentsAndContact';
 import { Footer } from './components/Footer';
+import type { LightboxState } from './components/FieldGallery';
 
-const STORAGE_KEY_CUSTOM_PROJECTS = 'sgec_custom_projects_v1';
+const ProjectModal = lazy(() =>
+  import('./components/ProjectModal').then((m) => ({ default: m.ProjectModal }))
+);
+const FieldGallery = lazy(() =>
+  import('./components/FieldGallery').then((m) => ({ default: m.FieldGallery }))
+);
+const LightboxModal = lazy(() =>
+  import('./components/FieldGallery').then((m) => ({ default: m.LightboxModal }))
+);
+
 const STORAGE_KEY_INQUIRIES = 'sgec_inquiries_v1';
 const STORAGE_KEY_LANG = 'sgec_lang_v1';
 
@@ -61,10 +69,6 @@ export function App() {
 
   const [currentPage, setCurrentPage] = useState<PageRoute>(() => getPageFromLocation());
 
-  const [customProjects, setCustomProjects] = useState<Project[]>(() =>
-    loadStoredJson<Project[]>(STORAGE_KEY_CUSTOM_PROJECTS, [])
-  );
-
   const [inquiries, setInquiries] = useState<InquiryRecord[]>(() =>
     loadStoredJson<InquiryRecord[]>(STORAGE_KEY_INQUIRIES, [])
   );
@@ -74,14 +78,18 @@ export function App() {
   const [selectedProvince, setSelectedProvince] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<ProjectStatus | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [includeIndex, setIncludeIndex] = useState(true);
   const [sortBy, setSortBy] = useState<PortfolioSort>('featured');
   const [viewMode, setViewMode] = useState<PortfolioViewMode>('grid');
 
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
-  const [addModalOpen, setAddModalOpen] = useState(false);
-  const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+
+  useEffect(() => {
+    const handleQuota = () => setMapsQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuota);
+    return () => window.removeEventListener('gmp-quota-exceeded', handleQuota);
+  }, []);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -111,8 +119,8 @@ export function App() {
             ? 'Fotografias reais de obras executadas pela SGEC, Lda em Moçambique: blocos sanitários inclusivos, incineradoras hospitalares, unidades SAAJ e drenagem pluvial.'
             : 'Authentic site and handover photography from SGEC, Lda works across Mozambique: inclusive sanitation blocks, medical waste incinerators, SAAJ health units, and stormwater drainage.'
           : lang === 'pt'
-            ? 'A SGEC, Lda executa engenharia civil, água, saneamento, saúde, educação e infraestruturas eléctricas em Moçambique. Explore o portfólio 2026.'
-            : 'SGEC, Lda delivers civil engineering, water, sanitation, healthcare, education, and electrical construction across Mozambique. Explore our 2026 portfolio.';
+            ? 'A SGEC, Lda executa engenharia civil, água, saneamento, saúde, educação e infraestruturas eléctricas em Moçambique. Explore o nosso portfólio de obras.'
+            : 'SGEC, Lda delivers civil engineering, water, sanitation, healthcare, education, and electrical construction across Mozambique. Explore our project portfolio.';
 
       document.title = pageTitle;
 
@@ -154,30 +162,14 @@ export function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY_CUSTOM_PROJECTS, JSON.stringify(customProjects));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [customProjects]);
-
-  useEffect(() => {
-    try {
       window.localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(inquiries));
     } catch {
       // Ignore storage quota errors
     }
   }, [inquiries]);
 
-  const allProjects = useMemo(() => {
-    const nonIndex = INITIAL_PROJECTS.filter((p) => !p.isIndexSeries);
-    const indexed = INITIAL_PROJECTS.filter((p) => p.isIndexSeries);
-    return [...nonIndex, ...customProjects, ...indexed];
-  }, [customProjects]);
-
-  const visiblePool = useMemo(
-    () => (includeIndex ? allProjects : allProjects.filter((p) => !p.isIndexSeries)),
-    [allProjects, includeIndex]
-  );
+  const allProjects = INITIAL_PROJECTS;
+  const visiblePool = allProjects;
 
   const filteredProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -226,7 +218,6 @@ export function App() {
     return matches.sort((a, b) => {
       if (sortBy === 'featured') {
         if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
-        if (Boolean(a.isIndexSeries) !== Boolean(b.isIndexSeries)) return a.isIndexSeries ? 1 : -1;
         return (b.contractValueMt ?? -1) - (a.contractValueMt ?? -1);
       }
       if (sortBy === 'value-desc') {
@@ -372,18 +363,18 @@ export function App() {
     [handleNavigate]
   );
 
-  const handleSaveProject = useCallback((project: Project) => {
-    setCustomProjects((prev) => {
-      const exists = prev.some((p) => p.id === project.id);
-      return exists ? prev.map((p) => (p.id === project.id ? project : p)) : [project, ...prev];
-    });
-    setActiveProjectId(project.id);
-  }, []);
-
-  const handleDeleteProject = useCallback((projectId: string) => {
-    setCustomProjects((prev) => prev.filter((p) => p.id !== projectId));
-    setActiveProjectId(null);
-  }, []);
+  const handleFilterByPartner = useCallback(
+    (term: string) => {
+      setSelectedIndustry('all');
+      setSelectedTech([]);
+      setSelectedProvince('all');
+      setSelectedStatus('all');
+      setSearchQuery(term);
+      setViewMode('grid');
+      handleNavigate('home', 'projects');
+    },
+    [handleNavigate]
+  );
 
   const handleOpenGalleryLightbox = useCallback(
     (index: number, items: GalleryItem[]) => {
@@ -427,19 +418,28 @@ export function App() {
     [allProjects, lang]
   );
 
-  const handleToggleIncludeIndex = useCallback((val: boolean) => {
-    setIncludeIndex(val);
-    if (!val) {
-      setSelectedStatus((prev) => (prev === 'indexed' ? 'all' : prev));
-    }
-  }, []);
-
   const handleSubmitInquiry = useCallback((record: InquiryRecord) => {
     setInquiries((prev) => [record, ...prev]);
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D12] text-[#111318]">
+    <div className="min-h-screen flex flex-col bg-white text-[#111318]">
+      {mapsQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
       <Header
         lang={lang}
         onChangeLang={setLang}
@@ -449,13 +449,21 @@ export function App() {
 
       <main className="flex-1">
         {currentPage === 'gallery' ? (
-          <FieldGallery
-            lang={lang}
-            items={galleryItems}
-            onOpenProject={(id) => setActiveProjectId(id)}
-            onOpenLightbox={handleOpenGalleryLightbox}
-            onBackHome={() => handleNavigate('home', 'top')}
-          />
+          <Suspense
+            fallback={
+              <div className="min-h-[60vh] bg-white text-[#475569] flex items-center justify-center text-sm">
+                {lang === 'en' ? 'Loading field gallery...' : 'A carregar galeria...'}
+              </div>
+            }
+          >
+            <FieldGallery
+              lang={lang}
+              items={galleryItems}
+              onOpenProject={(id) => setActiveProjectId(id)}
+              onOpenLightbox={handleOpenGalleryLightbox}
+              onBackHome={() => handleNavigate('home', 'top')}
+            />
+          </Suspense>
         ) : (
           <>
             <Hero
@@ -463,6 +471,14 @@ export function App() {
               onChangeLang={setLang}
               totalDocumentedMt={totalDocumentedMt}
               onInspectProject={(id) => setActiveProjectId(id)}
+            />
+
+            <TrustAndPartnersStrip lang={lang} onFilterByPartner={handleFilterByPartner} />
+
+            <MozambiqueProjectMap
+              lang={lang}
+              projects={allProjects}
+              onOpenProject={(id) => setActiveProjectId(id)}
             />
 
             <PortfolioExplorer
@@ -481,18 +497,12 @@ export function App() {
               onSelectStatus={setSelectedStatus}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
-              includeIndex={includeIndex}
-              onToggleIncludeIndex={handleToggleIncludeIndex}
               sortBy={sortBy}
               onSortChange={setSortBy}
               viewMode={viewMode}
               onViewModeChange={setViewMode}
               onResetFilters={handleResetFilters}
               onSelectProject={(project) => setActiveProjectId(project.id)}
-              onOpenAddModal={() => {
-                setEditingProject(null);
-                setAddModalOpen(true);
-              }}
             />
 
             <CapabilitiesSection
@@ -525,45 +535,36 @@ export function App() {
 
       <Footer lang={lang} onChangeLang={setLang} onNavigate={handleNavigate} />
 
-      <ProjectModal
-        project={activeProject}
-        lang={lang}
-        onClose={() => setActiveProjectId(null)}
-        onPrevProject={handlePrevModalProject}
-        onNextProject={handleNextModalProject}
-        projectPosition={
-          activeModalIndex >= 0
-            ? { current: activeModalIndex + 1, total: modalNavList.length }
-            : undefined
-        }
-        onFilterByTech={handleFilterByTechFromSection}
-        onOpenLightbox={handleOpenSingleLightbox}
-        onEditProject={(project) => {
-          setActiveProjectId(null);
-          setEditingProject(project);
-          setAddModalOpen(true);
-        }}
-        onDeleteProject={handleDeleteProject}
-      />
+      {activeProject && (
+        <Suspense fallback={null}>
+          <ProjectModal
+            project={activeProject}
+            lang={lang}
+            onClose={() => setActiveProjectId(null)}
+            onPrevProject={handlePrevModalProject}
+            onNextProject={handleNextModalProject}
+            projectPosition={
+              activeModalIndex >= 0
+                ? { current: activeModalIndex + 1, total: modalNavList.length }
+                : undefined
+            }
+            onFilterByTech={handleFilterByTechFromSection}
+            onOpenLightbox={handleOpenSingleLightbox}
+          />
+        </Suspense>
+      )}
 
-      <AddProjectModal
-        open={addModalOpen}
-        editingProject={editingProject}
-        lang={lang}
-        onClose={() => {
-          setAddModalOpen(false);
-          setEditingProject(null);
-        }}
-        onSave={handleSaveProject}
-      />
-
-      <LightboxModal
-        state={lightbox}
-        lang={lang}
-        onClose={() => setLightbox(null)}
-        onChangeIndex={(index) => setLightbox((prev) => (prev ? { ...prev, index } : null))}
-        onOpenProject={(id) => setActiveProjectId(id)}
-      />
+      {lightbox && (
+        <Suspense fallback={null}>
+          <LightboxModal
+            state={lightbox}
+            lang={lang}
+            onClose={() => setLightbox(null)}
+            onChangeIndex={(index) => setLightbox((prev) => (prev ? { ...prev, index } : null))}
+            onOpenProject={(id) => setActiveProjectId(id)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

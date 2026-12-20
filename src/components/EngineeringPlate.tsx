@@ -48,7 +48,7 @@ export function EngineeringPlate({ variant, code, subtitle, compact = false }: E
       <div className="relative z-10 flex items-center justify-between text-xs font-medium tabular-nums">
         <span className={isIndexed ? 'text-[#424245]' : 'text-white/80'}>{code}</span>
         <span className={isIndexed ? 'text-[#0071E3]' : 'text-[#38BDF8]'}>
-          {isIndexed ? 'Index Reference' : 'Verified Contract'}
+          {isIndexed ? 'Documented Contract' : 'Verified Contract'}
         </span>
       </div>
 

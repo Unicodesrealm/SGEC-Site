@@ -54,6 +54,7 @@ export function ResilientImage({
       src={resolvedSrc}
       alt={alt}
       loading={loading}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={posClass ? `${className} ${posClass}` : className}

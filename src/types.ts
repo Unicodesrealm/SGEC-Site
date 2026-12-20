@@ -33,7 +33,7 @@ export type TechStackId =
   | 'aluminum-joinery'
   | 'drip-irrigation';
 
-export type ProjectStatus = 'completed' | 'in-progress' | 'indexed';
+export type ProjectStatus = 'completed' | 'in-progress';
 
 export type PlateVariant =
   | 'hydraulics'
@@ -92,8 +92,6 @@ export interface Project {
   plateVariant?: PlateVariant;
   gallery: ProjectMedia[];
   featured?: boolean;
-  isIndexSeries?: boolean;
-  isUserCreated?: boolean;
   profilePages?: string;
 }
 

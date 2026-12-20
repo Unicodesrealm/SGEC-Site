@@ -1,12 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Maximize2,
-  Pencil,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import type { Language, Project, TechStackId } from '../types';
 import { INDUSTRY_MAP, TECH_MAP } from '../data/sgecData';
 import { UI, formatMzn, statusLabel, t } from '../i18n';
@@ -22,8 +15,6 @@ interface ProjectModalProps {
   projectPosition?: { current: number; total: number };
   onFilterByTech: (tech: TechStackId) => void;
   onOpenLightbox: (src: string, caption: string, projectId: string) => void;
-  onEditProject: (project: Project) => void;
-  onDeleteProject: (projectId: string) => void;
 }
 
 export function ProjectModal({
@@ -35,15 +26,11 @@ export function ProjectModal({
   projectPosition,
   onFilterByTech,
   onOpenLightbox,
-  onEditProject,
-  onDeleteProject,
 }: ProjectModalProps) {
   const [photoIdx, setPhotoIdx] = useState(0);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   useEffect(() => {
     setPhotoIdx(0);
-    setConfirmingDelete(false);
   }, [project?.id]);
 
   useEffect(() => {
@@ -344,37 +331,6 @@ export function ProjectModal({
                     </div>
                   ))}
                 </dl>
-
-                {project.isUserCreated && (
-                  <div className="mt-4 pt-4 border-t border-black/[0.08] flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onEditProject(project)}
-                      className="inline-flex items-center justify-center gap-1.5 flex-1 px-3 py-2.5 text-sm font-medium text-[#1D1D1F] bg-white hover:bg-[#E8E8ED] rounded-full transition-colors"
-                    >
-                      <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{t(UI.modal.edit, lang)}</span>
-                    </button>
-                    {confirmingDelete ? (
-                      <button
-                        type="button"
-                        onClick={() => onDeleteProject(project.id)}
-                        className="inline-flex items-center justify-center gap-1.5 flex-1 px-3 py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-full transition-colors"
-                      >
-                        <span>{t(UI.modal.confirmDelete, lang)}</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmingDelete(true)}
-                        className="inline-flex items-center justify-center gap-1.5 flex-1 px-3 py-2.5 text-sm font-medium text-red-600 bg-white hover:bg-red-50 rounded-full transition-colors"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{t(UI.modal.delete, lang)}</span>
-                      </button>
-                    )}
-                  </div>
-                )}
               </div>
             </div>
           </div>

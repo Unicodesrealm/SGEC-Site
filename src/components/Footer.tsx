@@ -1,5 +1,5 @@
 import type { Language } from '../types';
-import { ASSET_LOGO_WHITE } from '../data/sgecData';
+import { ASSET_LOGO, OFFICE_PROFILE } from '../data/sgecData';
 import { UI, t } from '../i18n';
 import { withBase } from '../utils/paths';
 import { ResilientImage } from './ResilientImage';
@@ -22,87 +22,114 @@ export function Footer({ lang, onChangeLang, onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="bg-[#090B0F] border-t border-white/10 py-12 text-slate-300">
+    <footer
+      data-nav-surface="light"
+      className="bg-white border-t border-slate-200 py-12 text-[#475569]"
+    >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-white/10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-slate-200">
           <div className="flex items-center gap-4">
             <div className="w-16 sm:w-[72px] shrink-0">
               <ResilientImage
-                src={ASSET_LOGO_WHITE}
+                src={ASSET_LOGO}
                 alt="SGEC, Lda logo"
                 className="w-full h-auto object-contain"
               />
             </div>
             <div>
-              <p className="font-display text-base font-bold text-white">SGEC, Lda</p>
-              <p className="text-sm text-slate-300">{t(UI.footer.legal, lang)}</p>
-              <p className="mt-0.5 text-[13px] tabular-nums text-slate-400">
+              <p className="font-display text-base font-bold text-[#111318]">SGEC, Lda</p>
+              <p className="text-sm text-[#374151]">{t(UI.footer.legal, lang)}</p>
+              <p className="mt-0.5 text-[13px] tabular-nums text-[#64748B]">
                 {t(UI.footer.meta, lang)}
+              </p>
+              <p className="mt-1.5 text-[13px] text-[#475569] leading-relaxed">
+                <span>{OFFICE_PROFILE.streetAddress}, Maputo</span>
+                <span aria-hidden="true"> · </span>
+                <a
+                  href={`mailto:${OFFICE_PROFILE.email}`}
+                  className="hover:text-[#0071E3] transition-colors"
+                >
+                  {OFFICE_PROFILE.email}
+                </a>
+                <span aria-hidden="true"> · </span>
+                <a
+                  href={OFFICE_PROFILE.phones[0].href}
+                  className="tabular-nums hover:text-[#0071E3] transition-colors whitespace-nowrap"
+                >
+                  {OFFICE_PROFILE.phones[0].label}
+                </a>
+                <span aria-hidden="true"> / </span>
+                <a
+                  href={OFFICE_PROFILE.phones[1].href}
+                  className="tabular-nums hover:text-[#0071E3] transition-colors whitespace-nowrap"
+                >
+                  {OFFICE_PROFILE.phones[1].label}
+                </a>
               </p>
             </div>
           </div>
 
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm font-medium text-slate-300"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm font-medium text-[#475569]"
           >
             <a
               href={withBase('/#projects')}
               onClick={(e) => handleLinkClick(e, 'home', 'projects')}
-              className="hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] transition-colors whitespace-nowrap"
             >
               {t(UI.nav.projects, lang)}
             </a>
             <a
               href={withBase('/#capabilities')}
               onClick={(e) => handleLinkClick(e, 'home', 'capabilities')}
-              className="hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] transition-colors whitespace-nowrap"
             >
               {t(UI.nav.capabilities, lang)}
             </a>
             <a
               href={withBase('/#community')}
               onClick={(e) => handleLinkClick(e, 'home', 'community')}
-              className="hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] transition-colors whitespace-nowrap"
             >
               {t(UI.nav.community, lang)}
             </a>
             <a
               href={withBase('/#environmental')}
               onClick={(e) => handleLinkClick(e, 'home', 'environmental')}
-              className="hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] transition-colors whitespace-nowrap"
             >
               {t(UI.nav.environmental, lang)}
             </a>
             <a
               href={withBase('/gallery')}
               onClick={(e) => handleLinkClick(e, 'gallery')}
-              className="hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] transition-colors whitespace-nowrap"
             >
               {t(UI.nav.gallery, lang)}
             </a>
             <a
               href={withBase('/#contact')}
               onClick={(e) => handleLinkClick(e, 'home', 'contact')}
-              className="hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] transition-colors whitespace-nowrap"
             >
               {t(UI.nav.cta, lang)}
             </a>
           </nav>
         </div>
 
-        <div className="pt-6 flex flex-wrap items-center justify-between gap-4 text-[13px] text-slate-400">
+        <div className="pt-6 flex flex-wrap items-center justify-between gap-4 text-[13px] text-[#64748B]">
           <p>{t(UI.footer.rights, lang)}</p>
           <div className="flex items-center gap-2">
             <span>{t(UI.footer.language, lang)}:</span>
-            <div className="inline-flex items-center bg-white/10 p-0.5 rounded-full">
+            <div className="inline-flex items-center bg-slate-100 border border-slate-200 p-0.5 rounded-full">
               <button
                 type="button"
                 onClick={() => onChangeLang('en')}
                 className={`px-3 py-1 rounded-full transition-[background-color,color] duration-150 ${
                   lang === 'en'
-                    ? 'bg-white font-semibold text-[#111318] shadow-[0_1px_3px_rgba(0,0,0,0.2)]'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-[#111318] font-semibold text-white shadow-[0_1px_3px_rgba(0,0,0,0.16)]'
+                    : 'text-[#475569] hover:text-[#111318]'
                 }`}
               >
                 English
@@ -112,8 +139,8 @@ export function Footer({ lang, onChangeLang, onNavigate }: FooterProps) {
                 onClick={() => onChangeLang('pt')}
                 className={`px-3 py-1 rounded-full transition-[background-color,color] duration-150 ${
                   lang === 'pt'
-                    ? 'bg-white font-semibold text-[#111318] shadow-[0_1px_3px_rgba(0,0,0,0.2)]'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-[#111318] font-semibold text-white shadow-[0_1px_3px_rgba(0,0,0,0.16)]'
+                    : 'text-[#475569] hover:text-[#111318]'
                 }`}
               >
                 Português

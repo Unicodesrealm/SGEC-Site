@@ -5,11 +5,11 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
-  Download,
+  FileDown,
   Grid2x2,
   Info,
   LayoutGrid,
-  Plus,
+  Loader2,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -27,7 +27,9 @@ import type {
 } from '../types';
 import { INDUSTRIES, INDUSTRY_MAP, TECH_MAP, TECH_STACKS } from '../data/sgecData';
 import { UI, formatMzn, statusLabel, t } from '../i18n';
+import { exportCredentialsPdf } from '../utils/exportCredentialsPdf';
 import { EngineeringPlate } from './EngineeringPlate';
+import { FinancialScenariosReel } from './FinancialScenariosReel';
 import { ResilientImage } from './ResilientImage';
 
 interface PortfolioExplorerProps {
@@ -46,15 +48,12 @@ interface PortfolioExplorerProps {
   onSelectStatus: (status: ProjectStatus | 'all') => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  includeIndex: boolean;
-  onToggleIncludeIndex: (val: boolean) => void;
   sortBy: PortfolioSort;
   onSortChange: (sort: PortfolioSort) => void;
   viewMode: PortfolioViewMode;
   onViewModeChange: (mode: PortfolioViewMode) => void;
   onResetFilters: () => void;
   onSelectProject: (project: Project) => void;
-  onOpenAddModal: () => void;
 }
 
 export function PortfolioExplorer({
@@ -73,22 +72,17 @@ export function PortfolioExplorer({
   onSelectStatus,
   searchQuery,
   onSearchChange,
-  includeIndex,
-  onToggleIncludeIndex,
   sortBy,
   onSortChange,
   viewMode,
   onViewModeChange,
   onResetFilters,
   onSelectProject,
-  onOpenAddModal,
 }: PortfolioExplorerProps) {
   const [showGroupedTech, setShowGroupedTech] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
 
-  const visiblePool = useMemo(
-    () => (includeIndex ? projects : projects.filter((p) => !p.isIndexSeries)),
-    [projects, includeIndex]
-  );
+  const visiblePool = projects;
 
   const provinces = useMemo(() => {
     const set = new Set<string>();
@@ -160,48 +154,38 @@ export function PortfolioExplorer({
 
   const hasActiveFilters = activeFilterCount > 0;
 
-  const handleExportCsv = () => {
-    const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
-    const headers = [
-      'Code',
-      'Project',
-      'Industry',
-      'Client',
-      'Funder',
-      'Province',
-      'Location',
-      'Contract Value (MT)',
-      'Status',
-      'Period',
-      'License',
-      'Technology Stack',
-      'Source',
-    ];
-    const rows = filteredProjects.map((p) => [
-      p.code,
-      t(p.title, lang),
-      t(INDUSTRY_MAP[p.industry].label, lang),
-      t(p.client, lang),
-      p.funder ? t(p.funder, lang) : '',
-      p.province,
-      t(p.location, lang),
-      p.contractValueMt !== null ? String(p.contractValueMt) : '',
-      statusLabel(p.status, lang),
-      t(p.period, lang),
-      p.licenseRef ?? '',
-      p.techStack.map((id) => t(TECH_MAP[id].label, lang)).join('; '),
-      t(p.sourceRef, lang),
-    ]);
-    const csv = [headers, ...rows].map((row) => row.map(escape).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `sgec-portfolio-${lang}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+  const handleExportPdf = async () => {
+    if (isExportingPdf || filteredProjects.length === 0) return;
+    setIsExportingPdf(true);
+    try {
+      const parts: string[] = [];
+      if (selectedIndustry !== 'all') {
+        parts.push(t(INDUSTRY_MAP[selectedIndustry].shortLabel, lang));
+      }
+      if (selectedProvince !== 'all') {
+        parts.push(selectedProvince);
+      }
+      if (selectedStatus !== 'all') {
+        parts.push(statusLabel(selectedStatus, lang));
+      }
+      if (selectedTech.length > 0) {
+        parts.push(selectedTech.map((id) => t(TECH_MAP[id].label, lang)).join(', '));
+      }
+      if (searchQuery.trim()) {
+        parts.push(`"${searchQuery.trim()}"`);
+      }
+
+      await exportCredentialsPdf({
+        lang,
+        projects: filteredProjects,
+        totalPoolCount: visiblePoolCount,
+        filterSummary: parts.length > 0 ? parts.join(' · ') : undefined,
+      });
+    } catch (err) {
+      console.error('Failed to generate credentials PDF:', err);
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   const matrixTechnologies = useMemo(
@@ -224,10 +208,10 @@ export function PortfolioExplorer({
   };
 
   return (
-    <section id="projects" data-nav-surface="light" className="py-20 lg:py-28 bg-[#DFE4EC]">
+    <section id="projects" data-nav-surface="light" className="py-20 lg:py-28 bg-white border-b border-slate-200">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header + action toolbar */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-slate-400/35">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-slate-200">
           <div className="max-w-2xl">
             <h2 className="font-display text-3xl sm:text-[42px] font-bold leading-[1.12] tracking-[-0.015em] text-[#111318]">
               {t(UI.portfolio.heading, lang)}
@@ -269,26 +253,40 @@ export function PortfolioExplorer({
 
             <button
               type="button"
-              onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium text-[#111318] bg-white hover:bg-[#EEF1F6] active:scale-[0.97] border border-slate-300/80 rounded-full transition-[background-color,transform] duration-150 ease-fluid whitespace-nowrap shrink-0"
+              onClick={handleExportPdf}
+              disabled={isExportingPdf || filteredProjects.length === 0}
+              title={
+                hasActiveFilters
+                  ? lang === 'en'
+                    ? `Download formatted PDF report for the ${filteredProjects.length} filtered records`
+                    : `Descarregar relatório PDF para os ${filteredProjects.length} registos filtrados`
+                  : lang === 'en'
+                    ? 'Download formatted PDF credentials summary sheet'
+                    : 'Descarregar resumo executivo de credenciais em PDF'
+              }
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed rounded-full shadow-xs transition-[background-color,transform,opacity] duration-150 ease-fluid whitespace-nowrap shrink-0"
             >
-              <Download className="w-4 h-4" aria-hidden="true" />
-              <span>{t(UI.portfolio.exportCsv, lang)}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenAddModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium text-white bg-[#0071E3] hover:bg-[#0A84FF] active:scale-[0.97] rounded-full transition-[background-color,transform] duration-150 ease-fluid whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              <span>{t(UI.portfolio.addProject, lang)}</span>
+              {isExportingPdf ? (
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <FileDown className="w-4 h-4" aria-hidden="true" />
+              )}
+              <span>
+                {isExportingPdf ? t(UI.portfolio.exportingPdf, lang) : t(UI.portfolio.exportPdf, lang)}
+              </span>
             </button>
           </div>
         </div>
 
+        {/* Looped Financial Scenarios Showcase (always computed from full documented register) */}
+        <FinancialScenariosReel
+          lang={lang}
+          projects={projects}
+          onSelectProject={onSelectProject}
+        />
+
         {/* Unified Control Deck */}
-        <div className="mt-7 bg-white border border-slate-300/70 rounded-[24px] shadow-[0_8px_30px_rgba(15,23,42,0.08)] p-5 sm:p-6 space-y-5">
+        <div className="mt-7 bg-white border border-slate-200 rounded-[24px] shadow-[0_4px_20px_rgba(15,23,42,0.05)] p-5 sm:p-6 space-y-5">
           {/* 1. Search & Secondary Controls */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-5 relative">
@@ -342,7 +340,6 @@ export function PortfolioExplorer({
                 <option value="all">{t(UI.portfolio.statusAll, lang)}</option>
                 <option value="completed">{statusLabel('completed', lang)}</option>
                 <option value="in-progress">{statusLabel('in-progress', lang)}</option>
-                {includeIndex && <option value="indexed">{statusLabel('indexed', lang)}</option>}
               </select>
             </div>
 
@@ -495,42 +492,39 @@ export function PortfolioExplorer({
             )}
           </div>
 
-          {/* Filter Guidance Banner */}
+          {/* Softened Filter Guidance Note */}
           <div
             role="status"
             aria-live="polite"
-            className={`px-4 py-3 rounded-2xl flex items-start sm:items-center gap-2.5 text-[13px] leading-[1.5] transition-colors duration-200 ${
+            className={`px-4 py-2.5 rounded-2xl flex items-start sm:items-center gap-2.5 text-[13px] leading-[1.5] transition-colors duration-200 ${
               activeFilterCount >= 2
-                ? 'bg-emerald-50 border border-emerald-200/80 text-emerald-950'
-                : activeFilterCount === 1
-                  ? 'bg-amber-50 border border-amber-200/80 text-amber-950'
-                  : 'bg-[#EEF1F6] border border-slate-300/60 text-[#374151]'
+                ? 'bg-[#0071E3]/[0.07] border border-[#0071E3]/20 text-[#0F172A]'
+                : 'bg-[#EEF1F6]/80 border border-slate-300/50 text-[#4B5563]'
             }`}
           >
             {activeFilterCount >= 2 ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 text-[#0071E3] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
             ) : (
-              <Info
-                className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${
-                  activeFilterCount === 1 ? 'text-amber-700' : 'text-[#0071E3]'
-                }`}
-                aria-hidden="true"
-              />
+              <Info className="w-4 h-4 text-[#6B7280] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
             )}
             <p>
               {activeFilterCount >= 2 ? (
                 <>
-                  <strong className="tabular-nums">{activeFilterCount}</strong>{' '}
+                  <strong className="tabular-nums font-semibold text-[#111318]">
+                    {activeFilterCount}
+                  </strong>{' '}
                   {t(UI.portfolio.filterGuideReady, lang)}
                 </>
               ) : activeFilterCount === 1 ? (
                 <>
-                  <strong className="font-semibold">{t(UI.portfolio.filterGuideTitle, lang)}</strong>{' '}
+                  <strong className="tabular-nums font-semibold text-[#111318]">1</strong>{' '}
                   {t(UI.portfolio.filterGuideOne, lang)}
                 </>
               ) : (
                 <>
-                  <strong className="font-semibold">{t(UI.portfolio.filterGuideTitle, lang)}</strong>{' '}
+                  <strong className="font-semibold text-[#374151]">
+                    {t(UI.portfolio.filterGuideTitle, lang)}
+                  </strong>{' '}
                   {t(UI.portfolio.filterGuideIdle, lang)}
                 </>
               )}
@@ -541,18 +535,8 @@ export function PortfolioExplorer({
         {/* Active Filter Bar + Live Count Summary */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#424245]">
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex items-center gap-2 cursor-pointer select-none py-1">
-              <input
-                type="checkbox"
-                checked={includeIndex}
-                onChange={(e) => onToggleIncludeIndex(e.target.checked)}
-                className="w-4 h-4 rounded border-[#D2D2D7] accent-[#0071E3]"
-              />
-              <span>{t(UI.portfolio.includeIndex, lang)}</span>
-            </label>
-
             {hasActiveFilters && (
-              <div className="flex flex-wrap items-center gap-1.5 pl-2 border-l border-[#D2D2D7]">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {selectedIndustry !== 'all' && (
                   <button
                     type="button"
@@ -856,7 +840,7 @@ export function PortfolioExplorer({
                     return (
                       <article
                         key={project.id}
-                        className="group md:col-span-2 bg-white border border-slate-300/65 shadow-[0_8px_28px_rgba(15,23,42,0.08)] hover:-translate-y-1 hover:shadow-[0_20px_48px_rgba(15,23,42,0.14)] rounded-[24px] overflow-hidden transition-[transform,box-shadow] duration-300 ease-fluid grid grid-cols-1 lg:grid-cols-12"
+                        className="group md:col-span-2 bg-white border border-slate-200 shadow-[0_4px_20px_rgba(15,23,42,0.05)] hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,23,42,0.1)] rounded-[24px] overflow-hidden transition-[transform,box-shadow] duration-300 ease-fluid grid grid-cols-1 lg:grid-cols-12"
                       >
                         <button
                           type="button"
@@ -934,7 +918,7 @@ export function PortfolioExplorer({
                   return (
                     <article
                       key={project.id}
-                      className="group bg-white border border-slate-300/65 shadow-[0_8px_28px_rgba(15,23,42,0.08)] hover:-translate-y-1 hover:shadow-[0_20px_48px_rgba(15,23,42,0.14)] rounded-[24px] overflow-hidden transition-[transform,box-shadow] duration-300 ease-fluid flex flex-col"
+                      className="group bg-white border border-slate-200 shadow-[0_4px_20px_rgba(15,23,42,0.05)] hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,23,42,0.1)] rounded-[24px] overflow-hidden transition-[transform,box-shadow] duration-300 ease-fluid flex flex-col"
                     >
                       <button
                         type="button"
@@ -950,14 +934,6 @@ export function PortfolioExplorer({
                             <span>{t(INDUSTRY_MAP[project.industry].label, lang)}</span>
                             <span aria-hidden="true"> · </span>
                             <span>{project.province}</span>
-                            {project.isUserCreated && (
-                              <>
-                                <span aria-hidden="true"> · </span>
-                                <span className="text-[#0071E3]">
-                                  {t(UI.portfolio.customEntry, lang)}
-                                </span>
-                              </>
-                            )}
                           </p>
                           <h3 className="mt-1.5 font-display text-[19px] font-bold leading-snug text-[#1D1D1F]">
                             <button
@@ -1022,9 +998,6 @@ export function PortfolioExplorer({
           </div>
         )}
 
-        {includeIndex && viewMode !== 'matrix' && (
-          <p className="mt-7 text-[13px] text-[#52525B]">{t(UI.portfolio.indexNote, lang)}</p>
-        )}
       </div>
     </section>
   );

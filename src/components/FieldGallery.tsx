@@ -44,14 +44,17 @@ export function FieldGallery({
   );
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col bg-[#DFE4EC]">
-      {/* Standalone Dark Hero Banner */}
-      <section className="bg-[#0B0D12] text-white pt-10 pb-12 sm:pt-14 sm:pb-16 border-b border-white/10">
+    <div className="min-h-[calc(100vh-4rem)] flex flex-col bg-white">
+      {/* Standalone Gallery Hero Banner */}
+      <section
+        data-nav-surface="light"
+        className="bg-white text-[#111318] pt-10 pb-12 sm:pt-14 sm:pb-16 border-b border-slate-200"
+      >
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={onBackHome}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium text-slate-200 bg-white/10 hover:bg-white/15 hover:text-white active:scale-95 rounded-full transition-[background-color,color,transform] duration-150 ease-fluid whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium text-[#111318] bg-slate-100 hover:bg-slate-200 active:scale-95 rounded-full transition-[background-color,color,transform] duration-150 ease-fluid whitespace-nowrap"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>{t(UI.gallery.backToHome, lang)}</span>
@@ -59,14 +62,14 @@ export function FieldGallery({
 
           <div className="mt-6 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-3xl">
-              <h1 className="font-display text-3xl sm:text-5xl font-bold leading-[1.1] tracking-[-0.02em] text-white">
+              <h1 className="font-display text-3xl sm:text-5xl font-bold leading-[1.1] tracking-[-0.02em] text-[#111318]">
                 {t(UI.gallery.heading, lang)}
               </h1>
-              <p className="mt-4 text-lg text-slate-300 leading-[1.6]">
+              <p className="mt-4 text-lg text-[#475569] leading-[1.6]">
                 {t(UI.gallery.subtitle, lang)}
               </p>
             </div>
-            <p className="text-sm font-semibold tabular-nums text-[#38BDF8] whitespace-nowrap shrink-0">
+            <p className="text-sm font-semibold tabular-nums text-[#0071E3] whitespace-nowrap shrink-0">
               {filtered.length} {t(UI.portfolio.photos, lang)}
             </p>
           </div>
@@ -110,7 +113,7 @@ export function FieldGallery({
             {filtered.map((item, idx) => (
               <figure
                 key={item.id}
-                className="break-inside-avoid group bg-white border border-slate-300/60 shadow-[0_8px_28px_rgba(15,23,42,0.08)] hover:-translate-y-1 hover:shadow-[0_20px_48px_rgba(15,23,42,0.14)] rounded-[22px] overflow-hidden transition-[transform,box-shadow] duration-300 ease-fluid"
+                className="break-inside-avoid group bg-white border border-slate-200 shadow-[0_4px_20px_rgba(15,23,42,0.05)] hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,23,42,0.1)] rounded-[22px] overflow-hidden transition-[transform,box-shadow] duration-300 ease-fluid"
               >
                 <button
                   type="button"

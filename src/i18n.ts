@@ -18,10 +18,6 @@ export function formatMzn(value: number | null, lang: Language, fallback?: Local
 }
 
 export function formatMznCompact(value: number, lang: Language): string {
-  if (value >= 1_000_000) {
-    const millions = value / 1_000_000;
-    return `${millions.toFixed(2).replace(/\.00$/, '')}M MT`;
-  }
   return formatMzn(value, lang);
 }
 
@@ -29,7 +25,6 @@ export function statusLabel(status: ProjectStatus, lang: Language): string {
   const map: Record<ProjectStatus, LocalizedText> = {
     completed: { en: 'Completed', pt: 'Concluído' },
     'in-progress': { en: 'In Progress', pt: 'Em Curso' },
-    indexed: { en: '2026 Index', pt: 'Índice 2026' },
   };
   return map[status][lang];
 }
@@ -70,7 +65,7 @@ export const UI = {
     viewProject: { en: 'Inspect record', pt: 'Ver ficha' },
     kpiYears: { en: '20 Years', pt: '20 Anos' },
     kpiYearsSub: { en: 'Continuous delivery since 2006', pt: 'Experiência contínua desde 2006' },
-    kpiValueSub: { en: 'Documented 2025–2026 contracts', pt: 'Contratos documentados 2025–2026' },
+    kpiValueSub: { en: 'Documented contracts (2010–2026)', pt: 'Contratos documentados (2010–2026)' },
     kpiTeam: { en: '30 Specialists', pt: '30 Técnicos' },
     kpiTeamSub: { en: 'Engineers, architects & staff', pt: 'Engenheiros, arquitectos e técnicos' },
     kpiLicense: { en: 'Class 7', pt: '7ª Classe' },
@@ -79,14 +74,14 @@ export const UI = {
   portfolio: {
     heading: { en: 'Project Portfolio', pt: 'Portfólio de Obras' },
     subtitle: {
-      en: 'Categorized by industry sector and construction technology stack. Includes verified 2025–2026 contracts, site documentation, and regional series from the 2026 Executive Profile index.',
-      pt: 'Categorizado por sector de indústria e tecnologia construtiva. Inclui contratos verificados de 2025–2026, registos de obra e séries regionais do índice do Portfólio Executivo 2026.',
+      en: 'Official contract register categorized by industry sector and construction technology stack — spanning water supply, WASH, healthcare, education, irrigation, electrical, and civil building works.',
+      pt: 'Registo oficial de obras categorizado por sector e tecnologia construtiva — abrangendo abastecimento de água, WASH, saúde, educação, rega, eletricidade e construção civil.',
     },
     viewGrid: { en: 'Grid', pt: 'Grelha' },
     viewMatrix: { en: 'Matrix', pt: 'Matriz' },
     viewTable: { en: 'Register', pt: 'Registo' },
-    addProject: { en: 'Add Project', pt: 'Adicionar Obra' },
-    exportCsv: { en: 'Export CSV', pt: 'Exportar CSV' },
+    exportPdf: { en: 'Summary Sheet (PDF)', pt: 'Resumo (PDF)' },
+    exportingPdf: { en: 'Generating PDF...', pt: 'A gerar PDF...' },
     industryLabel: { en: 'Industry sector', pt: 'Sector de indústria' },
     allIndustries: { en: 'All Industries', pt: 'Todos os Sectores' },
     techLabel: { en: 'Construction technology stack', pt: 'Tecnologia construtiva' },
@@ -102,25 +97,21 @@ export const UI = {
     sortValue: { en: 'Value: High to Low', pt: 'Valor: Maior primeiro' },
     sortNewest: { en: 'Newest', pt: 'Mais recente' },
     sortIndustry: { en: 'Industry', pt: 'Indústria' },
-    includeIndex: {
-      en: 'Include 2026 index series (29-project catalog)',
-      pt: 'Incluir séries do índice 2026 (catálogo de 29 obras)',
-    },
     provinceFilter: { en: 'Province', pt: 'Província' },
     allProvinces: { en: 'All provinces', pt: 'Todas as províncias' },
     clearFilters: { en: 'Reset filters', pt: 'Limpar filtros' },
-    filterGuideTitle: { en: 'Recommended filtering:', pt: 'Filtragem recomendada:' },
+    filterGuideTitle: { en: 'Quick tip:', pt: 'Sugestão:' },
     filterGuideIdle: {
-      en: 'Use at least 2 filters at a time (e.g. Industry Sector + Technology Stack or Province) so results remain focused and do not overload.',
-      pt: 'Use pelo menos 2 filtros em simultâneo (ex.: Sector de Indústria + Tecnologia ou Província) para manter os resultados focados e evitar sobrecarga.',
+      en: 'Combine a sector, province dropdown, or technology to narrow the project register.',
+      pt: 'Combine um sector, o selector de província ou uma tecnologia para focar o registo de obras.',
     },
     filterGuideOne: {
-      en: '1 filter active — select at least 1 more filter (such as Technology Stack, Province, or Status) to prevent broad list overload.',
-      pt: '1 filtro activo — seleccione pelo menos mais 1 filtro (Tecnologia, Província ou Estado) para evitar sobrecarga na lista.',
+      en: 'active filter — optionally add another facet (province, technology, or status) to narrow further.',
+      pt: 'filtro activo — opcionalmente adicione outro critério (província, tecnologia ou estado) para afinar os resultados.',
     },
     filterGuideReady: {
-      en: 'filters combined — showing focused results.',
-      pt: 'filtros combinados — a mostrar resultados focados.',
+      en: 'filters active — showing matching contracts.',
+      pt: 'filtros activos — a mostrar contratos correspondentes.',
     },
     gridHint: {
       en: 'Select any project card to open its full technical dossier, deliverables, and site photos.',
@@ -136,8 +127,8 @@ export const UI = {
     combinedValue: { en: 'Documented total', pt: 'Total documentado' },
     emptyTitle: { en: 'No matching projects found', pt: 'Nenhuma obra encontrada' },
     emptyBody: {
-      en: 'Try clearing one of the industry, province, or technology stack filters, or enable the 2026 Executive Profile index series.',
-      pt: 'Tente remover um dos filtros de sector, província ou tecnologia construtiva, ou active as séries do índice do Portfólio 2026.',
+      en: 'Try clearing one of the industry, province, or technology stack filters to see more documented contracts.',
+      pt: 'Tente remover um dos filtros de sector, província ou tecnologia construtiva para ver mais obras documentadas.',
     },
     openDetails: { en: 'View dossier', pt: 'Ver dossiê' },
     photos: { en: 'photos', pt: 'fotos' },
@@ -154,11 +145,6 @@ export const UI = {
     tableColValue: { en: 'Contract Value', pt: 'Valor do Contrato' },
     tableColStatus: { en: 'Status & Period', pt: 'Estado e Período' },
     more: { en: 'more', pt: 'mais' },
-    customEntry: { en: 'Added locally', pt: 'Adicionado localmente' },
-    indexNote: {
-      en: 'Indexed series — detailed contract values appear in the full unpublished pages of the 2026 Word/PDF profile.',
-      pt: 'Série indexada — valores detalhados constam nas páginas completas do perfil executivo 2026.',
-    },
   },
   modal: {
     close: { en: 'Close', pt: 'Fechar' },
@@ -182,43 +168,55 @@ export const UI = {
     techHint: { en: 'Select a technology to filter the portfolio', pt: 'Seleccione uma tecnologia para filtrar o portfólio' },
     officialTitle: { en: 'Official Portuguese title', pt: 'Designação oficial em português' },
     expandPhoto: { en: 'Open fullscreen', pt: 'Abrir ecrã inteiro' },
-    edit: { en: 'Edit record', pt: 'Editar registo' },
-    delete: { en: 'Remove record', pt: 'Remover registo' },
-    confirmDelete: { en: 'Confirm removal', pt: 'Confirmar remoção' },
-    cancel: { en: 'Cancel', pt: 'Cancelar' },
     noPhotosNote: {
-      en: 'Representative technical schematic. Site photography is referenced in the full 2026 Executive Profile.',
-      pt: 'Esquema técnico representativo. As fotografias de obra constam na versão completa do Portfólio Executivo 2026.',
+      en: 'Representative technical schematic. Site photography is available upon request.',
+      pt: 'Esquema técnico representativo. Fotografias de obra disponíveis sob consulta.',
     },
   },
-  addModal: {
-    titleAdd: { en: 'Add Portfolio Project', pt: 'Adicionar Obra ao Portfólio' },
-    titleEdit: { en: 'Edit Portfolio Project', pt: 'Editar Obra do Portfólio' },
+  trust: {
+    heading: {
+      en: 'Institutional Pre-Qualification & Documented Partners',
+      pt: 'Pré-Qualificação Institucional e Parceiros Documentados',
+    },
+    filterHint: {
+      en: 'Select a partner to filter matching contracts',
+      pt: 'Seleccione um parceiro para filtrar obras correspondentes',
+    },
+  },
+  map: {
+    heading: { en: 'Mozambique Project Footprint', pt: 'Presença de Obras em Moçambique' },
     subtitle: {
-      en: 'Add additional works from your company Word document or site boards. Records are stored in this browser and can be exported as CSV.',
-      pt: 'Adicione obras adicionais do seu documento Word ou placas de obra. Os registos ficam guardados neste navegador e podem ser exportados em CSV.',
+      en: 'An interactive regional guide to SGEC’s delivered and active contracts across six provinces. Exploring the map never changes your catalog filters below.',
+      pt: 'Guia regional interactivo das obras concluídas e em curso da SGEC em seis províncias. Explorar o mapa não altera os filtros do catálogo abaixo.',
     },
-    fieldTitle: { en: 'Project title', pt: 'Título da obra' },
-    fieldClient: { en: 'Client / project owner', pt: 'Cliente / dono da obra' },
-    fieldFunder: { en: 'Funder (optional)', pt: 'Financiador (opcional)' },
-    fieldIndustry: { en: 'Industry sector', pt: 'Sector de indústria' },
-    fieldStatus: { en: 'Project status', pt: 'Estado do projecto' },
-    fieldProvince: { en: 'Province', pt: 'Província' },
-    fieldLocation: { en: 'District / site location', pt: 'Distrito / local da obra' },
-    fieldValue: { en: 'Contract value in MT (optional)', pt: 'Valor do contrato em MT (opcional)' },
-    fieldPeriod: { en: 'Period / completion year', pt: 'Período / ano de conclusão' },
-    fieldLicense: { en: 'License reference', pt: 'Referência do alvará' },
-    fieldSummary: { en: 'Scope summary', pt: 'Resumo do âmbito' },
-    fieldDeliverables: {
-      en: 'Deliverables (one per line, optional)',
-      pt: 'Entregáveis (um por linha, opcional)',
+    selectedProvince: { en: 'Regional guide', pt: 'Guia regional' },
+    projectsCount: { en: 'records', pt: 'registos' },
+    documentedValue: { en: 'Documented value', pt: 'Valor documentado' },
+    guideListLabel: {
+      en: 'Official contracts in this province',
+      pt: 'Contratos oficiais nesta província',
     },
-    fieldTech: { en: 'Construction technology stack (select at least 1)', pt: 'Tecnologia construtiva (seleccione pelo menos 1)' },
-    fieldCover: { en: 'Cover photo (optional upload, max 2 MB)', pt: 'Foto de capa (opcional, máx. 2 MB)' },
-    save: { en: 'Save Project', pt: 'Guardar Obra' },
-    errRequired: { en: 'Please complete all required fields.', pt: 'Preencha todos os campos obrigatórios.' },
-    errTech: { en: 'Select at least one construction technology.', pt: 'Seleccione pelo menos uma tecnologia construtiva.' },
-    errImageSize: { en: 'Image must be 2 MB or smaller.', pt: 'A imagem deve ter 2 MB ou menos.' },
+    independentNote: {
+      en: 'Standalone guide — portfolio filters below stay untouched.',
+      pt: 'Guia independente — os filtros do portfólio abaixo permanecem inalterados.',
+    },
+    jumpToCatalog: {
+      en: 'Browse full filterable catalog ↓',
+      pt: 'Explorar catálogo filtrável ↓',
+    },
+    tapHint: {
+      en: 'Select any marker or province to browse its project dossiers.',
+      pt: 'Seleccione um marcador ou província para consultar as fichas.',
+    },
+  },
+  office: {
+    heading: { en: 'Official Office & Contact', pt: 'Sede Oficial e Contactos' },
+    openMaps: { en: 'Open in Google Maps', pt: 'Abrir no Google Maps' },
+    directions: { en: 'Get Directions', pt: 'Obter Direcções' },
+    recenterMap: { en: 'Center on HQ', pt: 'Centrar na Sede' },
+    hoursLabel: { en: 'Working hours', pt: 'Horário de expediente' },
+    addressLabel: { en: 'Office address', pt: 'Endereço' },
+    emailBrief: { en: 'Email brief to SGEC', pt: 'Enviar por email à SGEC' },
   },
   capabilities: {
     heading: { en: 'Core Capabilities', pt: 'Áreas de Actuação' },
@@ -304,21 +302,21 @@ export const UI = {
     province: { en: 'Target province', pt: 'Província' },
     message: { en: 'Project scope & timeline', pt: 'Âmbito do projecto e prazo' },
     formHint: {
-      en: 'Fields marked * are required. Submitting saves a local session reference code you can copy for tender submissions.',
-      pt: 'Os campos com * são obrigatórios. Ao enviar, é gerada uma referência de sessão local que pode copiar para os documentos de concurso.',
+      en: 'Fields marked * are required. Submitting generates a tender reference code and a ready-to-send email draft addressed to sgeclda2006@sgec.co.mz.',
+      pt: 'Os campos com * são obrigatórios. Ao enviar, é gerada uma referência de concurso e um rascunho de email pronto para sgeclda2006@sgec.co.mz.',
     },
-    submit: { en: 'Submit Inquiry', pt: 'Enviar Pedido' },
-    successTitle: { en: 'Inquiry recorded', pt: 'Pedido registado' },
+    submit: { en: 'Prepare Proposal Brief', pt: 'Preparar Pedido de Proposta' },
+    successTitle: { en: 'Proposal brief ready', pt: 'Pedido de proposta pronto' },
     successBody: {
-      en: 'Your proposal brief has been saved locally in this session under reference',
-      pt: 'O seu pedido de proposta foi guardado localmente nesta sessão com a referência',
+      en: 'Your tender inquiry brief is prepared under reference',
+      pt: 'O seu resumo de pedido está pronto com a referência',
     },
     successNote: {
-      en: 'Include this reference when forwarding supporting tender documents to SGEC’s technical desk.',
-      pt: 'Indique esta referência ao enviar os documentos de concurso para a equipa técnica da SGEC.',
+      en: 'Select "Email brief to SGEC" below to send it directly to sgeclda2006@sgec.co.mz, or copy the reference to attach supporting tender documents.',
+      pt: 'Clique em "Enviar por email à SGEC" abaixo para remeter directamente para sgeclda2006@sgec.co.mz, ou copie a referência para juntar os documentos do concurso.',
     },
-    newInquiry: { en: 'Submit another inquiry', pt: 'Enviar outro pedido' },
-    recentHeading: { en: 'Saved inquiry references', pt: 'Referências guardadas' },
+    newInquiry: { en: 'Prepare another brief', pt: 'Preparar outro pedido' },
+    recentHeading: { en: 'Recent inquiry references', pt: 'Referências recentes' },
     errEmail: { en: 'Enter a valid email address.', pt: 'Introduza um endereço de email válido.' },
     errPhone: { en: 'Enter a valid phone number.', pt: 'Introduza um número de telefone válido.' },
     errFields: { en: 'Please fill in all required fields.', pt: 'Preencha todos os campos obrigatórios.' },

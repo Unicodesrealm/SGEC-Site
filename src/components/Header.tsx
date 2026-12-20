@@ -21,7 +21,7 @@ export function Header({ lang, onChangeLang, currentPage, onNavigate }: HeaderPr
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
-  const [isOnLightSurface, setIsOnLightSurface] = useState(false);
+  const [isOnLightSurface, setIsOnLightSurface] = useState(true);
   const [showLangTip, setShowLangTip] = useState(false);
   const langContainerRef = useRef<HTMLDivElement>(null);
 
@@ -195,7 +195,7 @@ export function Header({ lang, onChangeLang, currentPage, onNavigate }: HeaderPr
     <header
       className={`sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter,color] duration-200 ease-fluid border-b ${
         isOnLightSurface
-          ? 'bg-transparent backdrop-blur-xl border-black/[0.08] text-[#111318]'
+          ? 'bg-white/85 backdrop-blur-xl border-black/[0.08] text-[#111318]'
           : scrolled
             ? 'bg-[#0B0D12]/92 backdrop-blur-xl border-white/15 text-white'
             : 'bg-[#0B0D12]/95 backdrop-blur-md border-white/10 text-white'

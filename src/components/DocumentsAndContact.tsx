@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Clock, Copy, Mail, MapPin, Phone } from 'lucide-react';
 import type { IndustryId, InquiryRecord, Language } from '../types';
-import { ASSET_LOGO, INDUSTRIES, MOZAMBIQUE_PROVINCES } from '../data/sgecData';
+import { ASSET_LOGO, INDUSTRIES, MOZAMBIQUE_PROVINCES, OFFICE_PROFILE } from '../data/sgecData';
 import { UI, t } from '../i18n';
+import { OfficeLocationMap } from './OfficeLocationMap';
 import { ResilientImage } from './ResilientImage';
 
 interface ContactProps {
@@ -20,7 +21,7 @@ export function ContactSection({ lang, inquiries, onSubmitInquiry }: ContactProp
   const [province, setProvince] = useState('Maputo');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [latestRef, setLatestRef] = useState<string | null>(null);
+  const [latestInquiry, setLatestInquiry] = useState<InquiryRecord | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
   const clearErrorOnChange = () => {
@@ -66,7 +67,7 @@ export function ContactSection({ lang, inquiries, onSubmitInquiry }: ContactProp
       submittedAt: new Date().toISOString().slice(0, 10),
     };
     onSubmitInquiry(record);
-    setLatestRef(reference);
+    setLatestInquiry(record);
     setCopiedRef(false);
     setError('');
     setName('');
@@ -77,7 +78,7 @@ export function ContactSection({ lang, inquiries, onSubmitInquiry }: ContactProp
   };
 
   return (
-    <section id="contact" data-nav-surface="light" className="py-20 lg:py-28 bg-[#DFE4EC] text-[#111318]">
+    <section id="contact" data-nav-surface="light" className="py-20 lg:py-28 bg-white text-[#111318]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-5">
@@ -101,20 +102,66 @@ export function ContactSection({ lang, inquiries, onSubmitInquiry }: ContactProp
               {t(UI.contact.subtitle, lang)}
             </p>
 
-            <dl className="mt-8 divide-y divide-slate-400/35 border-t border-b border-slate-400/35 text-sm">
-              <div className="py-4 flex items-start justify-between gap-4">
+            {/* Official office card + interactive Google Map */}
+            <div className="mt-7 bg-white border border-slate-200 rounded-[24px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] overflow-hidden">
+              <OfficeLocationMap lang={lang} />
+
+              <div className="p-5 flex flex-col gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#0071E3]">
+                    {t(UI.office.heading, lang)}
+                  </p>
+                  <p className="mt-1.5 text-sm font-bold text-[#111318] flex items-start gap-2 leading-snug">
+                    <MapPin className="w-4 h-4 text-[#0071E3] shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{OFFICE_PROFILE.streetAddress}</span>
+                  </p>
+                  <p className="mt-0.5 text-[13px] font-medium text-[#374151] pl-6">
+                    {t(OFFICE_PROFILE.city, lang)}
+                  </p>
+
+                  <div className="mt-3 space-y-2 text-[13px]">
+                    <a
+                      href={`mailto:${OFFICE_PROFILE.email}`}
+                      className="flex items-center gap-2 text-[#111318] hover:text-[#0071E3] font-medium transition-colors break-all"
+                    >
+                      <Mail className="w-3.5 h-3.5 text-[#0071E3] shrink-0" aria-hidden="true" />
+                      <span>{OFFICE_PROFILE.email}</span>
+                    </a>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                      {OFFICE_PROFILE.phones.map((item) => (
+                        <a
+                          key={item.href}
+                          href={item.href}
+                          className="inline-flex items-center gap-2 text-[#111318] hover:text-[#0071E3] font-medium tabular-nums transition-colors whitespace-nowrap"
+                        >
+                          <Phone className="w-3.5 h-3.5 text-[#0071E3] shrink-0" aria-hidden="true" />
+                          <span>{item.label}</span>
+                        </a>
+                      ))}
+                    </div>
+                    <p className="text-xs text-[#4B5563] flex items-center gap-2">
+                      <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span className="tabular-nums">{t(OFFICE_PROFILE.hours, lang)}</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <dl className="mt-6 divide-y divide-slate-200 border-t border-b border-slate-200 text-sm">
+              <div className="py-3.5 flex items-start justify-between gap-4">
                 <dt className="text-sm text-[#4B5563]">
                   {lang === 'en' ? 'Contractor' : 'Empreiteiro'}
                 </dt>
                 <dd className="text-sm font-bold text-[#111318] text-right">SGEC, Lda</dd>
               </div>
-              <div className="py-4 flex items-start justify-between gap-4">
+              <div className="py-3.5 flex items-start justify-between gap-4">
                 <dt className="text-sm text-[#4B5563]">{t(UI.modal.license, lang)}</dt>
                 <dd className="text-sm tabular-nums font-bold text-[#111318] text-right">
                   154/OP1/030Z/2024
                 </dd>
               </div>
-              <div className="py-4 flex items-start justify-between gap-4">
+              <div className="py-3.5 flex items-start justify-between gap-4">
                 <dt className="text-sm text-[#4B5563]">
                   {lang === 'en' ? 'Classification' : 'Classificação'}
                 </dt>
@@ -122,7 +169,7 @@ export function ContactSection({ lang, inquiries, onSubmitInquiry }: ContactProp
                   {lang === 'en' ? '7th Class · Cat. I, III, V & VI' : '7ª Classe · Cat. I, III, V e VI'}
                 </dd>
               </div>
-              <div className="py-4 flex items-start justify-between gap-4">
+              <div className="py-3.5 flex items-start justify-between gap-4">
                 <dt className="text-sm text-[#4B5563]">
                   {lang === 'en' ? 'Coverage' : 'Cobertura'}
                 </dt>
@@ -132,12 +179,13 @@ export function ContactSection({ lang, inquiries, onSubmitInquiry }: ContactProp
               </div>
             </dl>
 
+
             {inquiries.length > 0 && (
               <div className="mt-8">
                 <h3 className="text-[13px] font-semibold text-[#4B5563]">
                   {t(UI.contact.recentHeading, lang)}
                 </h3>
-                <ul className="mt-3 divide-y divide-slate-400/35 border-t border-b border-slate-400/35 text-sm">
+                <ul className="mt-3 divide-y divide-slate-200 border-t border-b border-slate-200 text-sm">
                   {inquiries.slice(0, 3).map((inq) => (
                     <li key={inq.id} className="py-3 flex items-center justify-between gap-3">
                       <span className="tabular-nums font-bold text-[#111318]">
@@ -155,8 +203,8 @@ export function ContactSection({ lang, inquiries, onSubmitInquiry }: ContactProp
           </div>
 
           <div className="lg:col-span-7">
-            {latestRef ? (
-              <div className="p-8 bg-white border border-slate-300/70 shadow-[0_12px_36px_rgba(15,23,42,0.08)] rounded-[26px] animate-surface-enter">
+            {latestInquiry ? (
+              <div className="p-8 bg-white border border-slate-200 shadow-[0_8px_30px_rgba(15,23,42,0.06)] rounded-[26px] animate-surface-enter">
                 <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#0071E3] text-white">
                   <Check className="w-5 h-5" aria-hidden="true" />
                 </div>
@@ -165,14 +213,25 @@ export function ContactSection({ lang, inquiries, onSubmitInquiry }: ContactProp
                 </h3>
                 <p className="mt-2.5 text-base text-[#374151] leading-[1.6]">
                   {t(UI.contact.successBody, lang)}{' '}
-                  <strong className="tabular-nums text-[#111318]">{latestRef}</strong>.
+                  <strong className="tabular-nums text-[#111318]">{latestInquiry.reference}</strong>.
                 </p>
                 <p className="mt-2 text-sm text-[#4B5563]">{t(UI.contact.successNote, lang)}</p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <a
+                    href={`mailto:${OFFICE_PROFILE.email}?subject=${encodeURIComponent(
+                      `Proposal Inquiry ${latestInquiry.reference} — ${latestInquiry.organization}`
+                    )}&body=${encodeURIComponent(
+                      `Reference: ${latestInquiry.reference}\nName: ${latestInquiry.name}\nOrganization: ${latestInquiry.organization}\nEmail: ${latestInquiry.email}\nPhone: ${latestInquiry.phone}\nProvince: ${latestInquiry.province}\n\nScope:\n${latestInquiry.message}`
+                    )}`}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white bg-[#0071E3] hover:bg-[#0A84FF] active:scale-95 rounded-full transition-[background-color,transform] duration-150 ease-fluid"
+                  >
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    <span>{t(UI.office.emailBrief, lang)}</span>
+                  </a>
                   <button
                     type="button"
-                    onClick={() => handleCopyRef(latestRef)}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white bg-[#0071E3] hover:bg-[#0A84FF] active:scale-95 rounded-full transition-[background-color,transform] duration-150 ease-fluid"
+                    onClick={() => handleCopyRef(latestInquiry.reference)}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-[#111318] bg-[#EEF1F6] hover:bg-[#DFE4EC] active:scale-95 rounded-full transition-[background-color,transform] duration-150 ease-fluid"
                   >
                     {copiedRef ? (
                       <>
@@ -188,8 +247,8 @@ export function ContactSection({ lang, inquiries, onSubmitInquiry }: ContactProp
                   </button>
                   <button
                     type="button"
-                    onClick={() => setLatestRef(null)}
-                    className="px-5 py-2.5 text-sm font-medium text-[#111318] bg-[#EEF1F6] hover:bg-[#DFE4EC] rounded-full transition-colors"
+                    onClick={() => setLatestInquiry(null)}
+                    className="px-5 py-2.5 text-sm font-medium text-[#4B5563] hover:text-[#111318] rounded-full transition-colors"
                   >
                     {t(UI.contact.newInquiry, lang)}
                   </button>
@@ -199,7 +258,7 @@ export function ContactSection({ lang, inquiries, onSubmitInquiry }: ContactProp
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="p-6 sm:p-8 bg-white border border-slate-300/70 shadow-[0_12px_36px_rgba(15,23,42,0.08)] rounded-[26px] space-y-5"
+                className="p-6 sm:p-8 bg-white border border-slate-200 shadow-[0_8px_30px_rgba(15,23,42,0.06)] rounded-[26px] space-y-5"
               >
                 {error && (
                   <div

@@ -18,7 +18,7 @@ export function CommunityDevelopmentSection({
   onFilterCommunityWorks,
 }: CommunityDevelopmentProps) {
   return (
-    <section id="community" data-nav-surface="light" className="py-20 lg:py-28 bg-[#DFE4EC] text-[#111318]">
+    <section id="community" data-nav-surface="light" className="py-20 lg:py-28 bg-white text-[#111318] border-b border-slate-200">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
           <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
@@ -28,7 +28,7 @@ export function CommunityDevelopmentSection({
             <p className="mt-4 text-lg text-[#374151] leading-[1.6]">
               {t(UI.community.subtitle, lang)}
             </p>
-            <div className="mt-6 pt-6 border-t border-slate-300/80">
+            <div className="mt-6 pt-6 border-t border-slate-200">
               <p className="text-[15px] text-[#374151] leading-[1.65]">
                 {t(UI.community.pecNote, lang)}
               </p>
@@ -50,11 +50,11 @@ export function CommunityDevelopmentSection({
           </div>
 
           <div className="lg:col-span-8">
-            <ol className="divide-y divide-slate-300/80 border-t border-b border-slate-300/80">
+            <ol className="divide-y divide-slate-200 border-t border-b border-slate-200">
               {COMMUNITY_PILLARS.map((pillar) => (
                 <li
                   key={pillar.id}
-                  className="group py-8 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start transition-colors duration-200 hover:bg-white/60 sm:px-4 sm:-mx-4 rounded-2xl"
+                  className="group py-8 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start transition-colors duration-200 hover:bg-[#F8FAFC] sm:px-4 sm:-mx-4 rounded-2xl"
                 >
                   <div className="sm:col-span-5">
                     <h3 className="font-display text-xl font-bold text-[#111318] leading-snug">
@@ -71,7 +71,7 @@ export function CommunityDevelopmentSection({
                       type="button"
                       onClick={() => onOpenProject(pillar.relatedProjectId)}
                       aria-label={`${t(UI.community.inspectProject, lang)}: ${t(pillar.title, lang)}`}
-                      className="mt-4 block w-full text-left overflow-hidden rounded-2xl bg-white border border-slate-300/70 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+                      className="mt-4 block w-full text-left overflow-hidden rounded-2xl bg-white border border-slate-200 shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0071E3]"
                     >
                       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#161617]">
                         <ResilientImage
@@ -107,7 +107,7 @@ export function CommunityDevelopmentSection({
                       ))}
                     </ul>
 
-                    <div className="mt-5 pt-4 border-t border-slate-300/70 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <div className="mt-5 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-[#4B5563]">
                         {pillar.relatedTech.map((techId, idx) => (
                           <span key={techId} className="inline-flex items-center">
