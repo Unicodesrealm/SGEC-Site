@@ -8,12 +8,11 @@ import {
   useMap,
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
-import { Crosshair, ExternalLink, MapPin, Navigation } from 'lucide-react';
+import { Crosshair, ExternalLink, Navigation } from 'lucide-react';
 import type { Language } from '../types';
 import { ASSET_LOGO, OFFICE_PROFILE } from '../data/sgecData';
 import { UI, t } from '../i18n';
 import { withBase } from '../utils/paths';
-import { MOZAMBIQUE_PATH, projectMz } from './MozambiqueProjectMap';
 
 interface OfficeLocationMapProps {
   lang: Language;
@@ -198,45 +197,37 @@ function OfficePinController({
   );
 }
 
-function StaticFallbackPin({ lang }: { lang: Language }) {
-  const [hqX, hqY] = projectMz(OFFICE_PROFILE.lat, OFFICE_PROFILE.lon);
+function EmbeddedOfficeMap({ lang }: { lang: Language }) {
+  const query = encodeURIComponent('Av. 24 de Julho 2761, Maputo, Mozambique');
+  const hl = lang === 'pt' ? 'pt-PT' : 'en';
+  const embedSrc = `https://maps.google.com/maps?q=${query}&t=&z=16&ie=UTF8&iwloc=&hl=${hl}&output=embed`;
+
   return (
-    <div className="relative h-full w-full bg-[#0B0D12] flex flex-col items-center justify-center p-4 overflow-hidden">
-      <svg
-        viewBox="0 0 340 500"
-        role="img"
-        aria-label={t(OFFICE_PROFILE.city, lang)}
-        className="h-full max-h-[190px] w-auto"
-      >
-        <defs>
-          <clipPath id="sgec-fallback-logo-clip">
-            <circle cx={hqX} cy={hqY} r={34} />
-          </clipPath>
-        </defs>
-        <path
-          d={MOZAMBIQUE_PATH}
-          fill="#1B2333"
-          stroke="#38BDF8"
-          strokeOpacity="0.55"
-          strokeWidth="4"
-          strokeLinejoin="round"
+    <div className="relative h-full w-full bg-[#EEF1F6]">
+      <iframe
+        title={
+          lang === 'en'
+            ? 'SGEC, Lda Head Office — Av. 24 de Julho 2761, Maputo'
+            : 'Sede da SGEC, Lda — Av. 24 de Julho nº 2761, Maputo'
+        }
+        src={embedSrc}
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        allowFullScreen
+        className="w-full h-full border-0 block"
+      />
+      <div className="pointer-events-none absolute top-3 right-3 flex items-center gap-2 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-sm px-2.5 py-1.5 max-w-[230px]">
+        <img
+          src={withBase(ASSET_LOGO)}
+          alt="SGEC, Lda"
+          className="w-7 h-7 object-contain rounded-full border border-slate-200 bg-white p-0.5 shrink-0"
+          draggable={false}
         />
-        <circle cx={hqX} cy={hqY} r={52} fill="rgba(56,189,248,0.22)" />
-        <circle cx={hqX} cy={hqY} r={37} fill="#FFFFFF" stroke="#0071E3" strokeWidth="6" />
-        <image
-          href={withBase(ASSET_LOGO)}
-          x={hqX - 34}
-          y={hqY - 34}
-          width={68}
-          height={68}
-          clipPath="url(#sgec-fallback-logo-clip)"
-          preserveAspectRatio="xMidYMid meet"
-        />
-      </svg>
-      <span className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-slate-300">
-        <MapPin className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
-        <span>{t(OFFICE_PROFILE.city, lang)}</span>
-      </span>
+        <div className="min-w-0 leading-tight">
+          <p className="text-[11px] font-bold text-[#111318] truncate">SGEC, Lda</p>
+          <p className="text-[10px] text-[#475569] truncate">Av. 24 de Julho nº 2761</p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -293,7 +284,7 @@ export function OfficeLocationMap({ lang }: OfficeLocationMapProps) {
             </GoogleMap>
           </APIProvider>
         ) : (
-          <StaticFallbackPin lang={lang} />
+          <EmbeddedOfficeMap lang={lang} />
         )}
 
         {showLiveMap && (
