@@ -82,6 +82,7 @@ export const UI = {
     viewTable: { en: 'Register', pt: 'Registo' },
     exportPdf: { en: 'Summary Sheet (PDF)', pt: 'Resumo (PDF)' },
     exportingPdf: { en: 'Generating PDF...', pt: 'A gerar PDF...' },
+    downloadPortfolio: { en: 'Full Portfolio (PDF)', pt: 'Portfólio Completo (PDF)' },
     industryLabel: { en: 'Industry sector', pt: 'Sector de indústria' },
     allIndustries: { en: 'All Industries', pt: 'Todos os Sectores' },
     techLabel: { en: 'Construction technology stack', pt: 'Tecnologia construtiva' },
@@ -331,6 +332,7 @@ export const UI = {
       pt: 'Alvará Nº 154/OP1/030Z/2024 · 7ª Classe (Cat. I, III, V, VI) · República de Moçambique',
     },
     rights: { en: '© 2026 SGEC, Lda. All rights reserved.', pt: '© 2026 SGEC, Lda. Todos os direitos reservados.' },
+    portfolioPdf: { en: 'Portfolio (PDF)', pt: 'Portfólio (PDF)' },
     language: { en: 'Language', pt: 'Idioma' },
   },
 } as const;

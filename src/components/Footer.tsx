@@ -1,6 +1,9 @@
+import { useState } from 'react';
+import { FileDown, Loader2 } from 'lucide-react';
 import type { Language } from '../types';
 import { ASSET_LOGO, OFFICE_PROFILE } from '../data/sgecData';
 import { UI, t } from '../i18n';
+import { downloadPortfolioPdf } from '../utils/downloadPortfolioPdf';
 import { withBase } from '../utils/paths';
 import { ResilientImage } from './ResilientImage';
 
@@ -11,6 +14,8 @@ interface FooterProps {
 }
 
 export function Footer({ lang, onChangeLang, onNavigate }: FooterProps) {
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     page: 'home' | 'gallery',
@@ -19,6 +24,18 @@ export function Footer({ lang, onChangeLang, onNavigate }: FooterProps) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     onNavigate(page, sectionId);
+  };
+
+  const handleDownloadPortfolio = async () => {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    try {
+      await downloadPortfolioPdf(lang);
+    } catch (err) {
+      console.error('Failed to download portfolio PDF:', err);
+    } finally {
+      setIsDownloadingPdf(false);
+    }
   };
 
   return (
@@ -115,6 +132,19 @@ export function Footer({ lang, onChangeLang, onNavigate }: FooterProps) {
             >
               {t(UI.nav.cta, lang)}
             </a>
+            <button
+              type="button"
+              onClick={handleDownloadPortfolio}
+              disabled={isDownloadingPdf}
+              className="inline-flex items-center gap-1.5 text-[#0071E3] hover:text-[#0077ED] disabled:opacity-60 transition-colors whitespace-nowrap"
+            >
+              {isDownloadingPdf ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>{t(UI.footer.portfolioPdf, lang)}</span>
+            </button>
           </nav>
         </div>
 

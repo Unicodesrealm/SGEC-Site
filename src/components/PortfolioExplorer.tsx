@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowDownUp,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -27,6 +28,7 @@ import type {
 } from '../types';
 import { INDUSTRIES, INDUSTRY_MAP, TECH_MAP, TECH_STACKS } from '../data/sgecData';
 import { UI, formatMzn, statusLabel, t } from '../i18n';
+import { downloadPortfolioPdf } from '../utils/downloadPortfolioPdf';
 import { exportCredentialsPdf } from '../utils/exportCredentialsPdf';
 import { EngineeringPlate } from './EngineeringPlate';
 import { FinancialScenariosReel } from './FinancialScenariosReel';
@@ -81,6 +83,7 @@ export function PortfolioExplorer({
 }: PortfolioExplorerProps) {
   const [showGroupedTech, setShowGroupedTech] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [isDownloadingPortfolio, setIsDownloadingPortfolio] = useState(false);
 
   const visiblePool = projects;
 
@@ -188,6 +191,18 @@ export function PortfolioExplorer({
     }
   };
 
+  const handleDownloadFullPortfolio = async () => {
+    if (isDownloadingPortfolio) return;
+    setIsDownloadingPortfolio(true);
+    try {
+      await downloadPortfolioPdf(lang);
+    } catch (err) {
+      console.error('Failed to download portfolio PDF:', err);
+    } finally {
+      setIsDownloadingPortfolio(false);
+    }
+  };
+
   const matrixTechnologies = useMemo(
     () => orderedTech.filter((tech) => (techCounts.get(tech.id) ?? 0) > 0),
     [orderedTech, techCounts]
@@ -250,6 +265,29 @@ export function PortfolioExplorer({
                 </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={handleDownloadFullPortfolio}
+              disabled={isDownloadingPortfolio}
+              title={
+                lang === 'en'
+                  ? 'Download the full discipline-organized portfolio PDF'
+                  : 'Descarregar o portfólio completo organizado por disciplina em PDF'
+              }
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-[#111318] bg-white border border-slate-300 hover:border-[#0071E3] hover:text-[#0071E3] active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed rounded-full transition-[background-color,border-color,color,transform,opacity] duration-150 ease-fluid whitespace-nowrap shrink-0"
+            >
+              {isDownloadingPortfolio ? (
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <BookOpen className="w-4 h-4" aria-hidden="true" />
+              )}
+              <span>
+                {isDownloadingPortfolio
+                  ? t(UI.portfolio.exportingPdf, lang)
+                  : t(UI.portfolio.downloadPortfolio, lang)}
+              </span>
+            </button>
 
             <button
               type="button"

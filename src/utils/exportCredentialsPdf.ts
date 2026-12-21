@@ -2,6 +2,7 @@ import type { IndustryId, Language, Project } from '../types';
 import { ASSET_LOGO, INDUSTRY_MAP, OFFICE_PROFILE } from '../data/sgecData';
 import { formatMzn, statusLabel, t } from '../i18n';
 import { withBase } from './paths';
+import { safePdfText, triggerPdfBlobDownload } from './pdfHelpers';
 
 export interface ExportCredentialsOptions {
   lang: Language;
@@ -18,18 +19,19 @@ async function loadLogoDataUrl(): Promise<string | null> {
     img.onload = () => {
       window.clearTimeout(timer);
       try {
+        const size = 360;
         const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth || 256;
-        canvas.height = img.naturalHeight || 256;
+        canvas.width = size;
+        canvas.height = size;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
           resolve(null);
           return;
         }
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/png'));
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.92));
       } catch {
         resolve(null);
       }
@@ -145,7 +147,7 @@ export async function exportCredentialsPdf({
   let cursorY = 12;
 
   if (logoDataUrl) {
-    doc.addImage(logoDataUrl, 'PNG', marginX, cursorY, 17, 17);
+    doc.addImage(logoDataUrl, 'JPEG', marginX, cursorY, 17, 17, 'sgec_logo', 'NONE');
   }
 
   const brandX = logoDataUrl ? marginX + 21 : marginX;
@@ -210,22 +212,28 @@ export async function exportCredentialsPdf({
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(...SLATE_MUTED);
-  const scopeText = isFiltered
-    ? lang === 'en'
-      ? `Filtered selection: ${projects.length} of ${totalPoolCount} official records`
-      : `Selecção filtrada: ${projects.length} de ${totalPoolCount} registos oficiais`
-    : lang === 'en'
-      ? `Complete official register: ${projects.length} documented records (2010–2026)`
-      : `Registo oficial completo: ${projects.length} obras documentadas (2010–2026)`;
+  const scopeText = safePdfText(
+    isFiltered
+      ? lang === 'en'
+        ? `Filtered selection: ${projects.length} of ${totalPoolCount} official records`
+        : `Selecção filtrada: ${projects.length} de ${totalPoolCount} registos oficiais`
+      : lang === 'en'
+        ? `Complete official register: ${projects.length} documented records (2010-2026)`
+        : `Registo oficial completo: ${projects.length} obras documentadas (2010-2026)`
+  );
 
-  doc.text(`${scopeText}  ·  ${lang === 'en' ? 'Generated' : 'Emitido em'}: ${todayStr}`, marginX, cursorY);
+  doc.text(
+    safePdfText(`${scopeText}  ·  ${lang === 'en' ? 'Generated' : 'Emitido em'}: ${todayStr}`),
+    marginX,
+    cursorY
+  );
 
   if (filterSummary) {
     cursorY += 4.3;
     doc.setFontSize(7.6);
     doc.setTextColor(...BLUE);
     const filterLines = doc.splitTextToSize(
-      `${lang === 'en' ? 'Active filters:' : 'Filtros activos:'} ${filterSummary}`,
+      safePdfText(`${lang === 'en' ? 'Active filters:' : 'Filtros activos:'} ${filterSummary}`),
       contentW
     );
     const visibleLines = filterLines.slice(0, 2);
@@ -279,17 +287,17 @@ export async function exportCredentialsPdf({
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(6.2);
     doc.setTextColor(...(kpi.highlight ? BLUE : SLATE_MUTED));
-    doc.text(kpi.label, x + 3, cursorY + 5);
+    doc.text(safePdfText(kpi.label), x + 3, cursorY + 5);
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(kpi.value.length > 16 ? 8.3 : 9.6);
     doc.setTextColor(...INK);
-    doc.text(kpi.value, x + 3, cursorY + 11);
+    doc.text(safePdfText(kpi.value), x + 3, cursorY + 11);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(6.8);
     doc.setTextColor(...SLATE_DARK);
-    doc.text(kpi.sub, x + 3, cursorY + 15.6);
+    doc.text(safePdfText(kpi.sub), x + 3, cursorY + 15.6);
   });
 
   cursorY += kpiH + 8;
@@ -327,9 +335,9 @@ export async function exportCredentialsPdf({
       ],
     ],
     body: sectors.map((s) => [
-      t(INDUSTRY_MAP[s.id].shortLabel, lang),
+      safePdfText(t(INDUSTRY_MAP[s.id].shortLabel, lang)),
       String(s.count),
-      formatMzn(s.totalMt, lang),
+      safePdfText(formatMzn(s.totalMt, lang)),
       fmtPct(s.totalMt, totalMt),
     ]),
     styles: {
@@ -368,9 +376,9 @@ export async function exportCredentialsPdf({
       ],
     ],
     body: provinces.map((pr) => [
-      pr.province,
+      safePdfText(pr.province),
       String(pr.count),
-      formatMzn(pr.totalMt, lang),
+      safePdfText(formatMzn(pr.totalMt, lang)),
       fmtPct(pr.totalMt, totalMt),
     ]),
     styles: {
@@ -425,9 +433,9 @@ export async function exportCredentialsPdf({
     ],
     body: topClients.map((c, idx) => [
       String(idx + 1),
-      c.name,
+      safePdfText(c.name),
       String(c.count),
-      formatMzn(c.totalMt, lang),
+      safePdfText(formatMzn(c.totalMt, lang)),
       fmtPct(c.totalMt, totalMt),
     ]),
     styles: {
@@ -521,11 +529,11 @@ export async function exportCredentialsPdf({
     body: sortedProjects.map((p) => [
       p.code,
       String(p.year),
-      t(p.title, lang),
-      t(p.client, lang),
-      p.province,
-      formatMzn(p.contractValueMt, lang, p.contractValueLabel),
-      statusLabel(p.status, lang),
+      safePdfText(t(p.title, lang)),
+      safePdfText(t(p.client, lang)),
+      safePdfText(p.province === 'Nationwide' && lang === 'pt' ? 'Nacional' : p.province),
+      safePdfText(formatMzn(p.contractValueMt, lang, p.contractValueLabel)),
+      safePdfText(statusLabel(p.status, lang)),
     ]),
     styles: {
       font: 'helvetica',
@@ -587,5 +595,6 @@ export async function exportCredentialsPdf({
       ? `SGEC-Credentials-Summary-${suffix}-EN.pdf`
       : `SGEC-Resumo-Credenciais-${suffix}-PT.pdf`;
 
-  doc.save(filename);
+  const arrayBuffer = doc.output('arraybuffer');
+  triggerPdfBlobDownload(arrayBuffer, filename);
 }
